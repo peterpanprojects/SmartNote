@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartNote — Digital Notebook</title>
+<meta name="description" content="Marginalia is a beautiful digital notebook for students — draw, write, and annotate your course notes, all saved securely to the cloud.">
+<link rel="stylesheet" href="css/style.css">
+<!-- jsPDF for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- Supabase JS client (UMD — exposes window.supabase) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- ================= FULL-PAGE LOADING OVERLAY ================= -->
+<div class="auth-loading" id="auth-loading">
+  <div class="spinner"></div>
+</div>
+
+<!-- ================= SIGN UP ================= -->
+<div class="auth-wrap hidden" id="screen-signup">
+  <div class="auth-card">
+    <div class="brand"><span class="dot"></span>Marginalia</div>
+    <div class="tagline">a notebook that fits in your pocket</div>
+    <div id="signup-error"></div>
+    <div class="row2">
+      <div class="field"><label>First name</label><input id="su-first" placeholder="Ama"></div>
+      <div class="field"><label>Last name</label><input id="su-last" placeholder="Boateng"></div>
+    </div>
+    <div class="field"><label>Email</label><input id="su-email" type="email" placeholder="you@example.com"></div>
+    <div class="row2">
+      <div class="field"><label>Password</label><input id="su-pass" type="password" placeholder="••••••••"></div>
+      <div class="field"><label>Confirm password</label><input id="su-pass2" type="password" placeholder="••••••••"></div>
+    </div>
+    <button class="btn-primary" onclick="handleSignup()">Create account</button>
+    <div class="divider">OR</div>
+    <button class="btn-google" onclick="handleGoogleLogin()">
+      <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.5 5.5 29.6 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.5 6.5 29.6 4.5 24 4.5 15.9 4.5 8.9 9 6.3 14.7z"/><path fill="#4CAF50" d="M24 44.5c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.4C29.6 35.7 26.9 36.5 24 36.5c-5.3 0-9.7-3.1-11.3-7.6l-6.6 5.1C9 40 15.9 44.5 24 44.5z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.2 5.6l6.6 5.4C39.9 37.7 44.5 31.6 44.5 24c0-1.3-.1-2.6-.9-3.9z"/></svg>
+      Sign up with Google
+    </button>
+    <div class="switch-link">Already have an account? <a onclick="showScreen('signin')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- ================= SIGN IN ================= -->
+<div class="auth-wrap hidden" id="screen-signin">
+  <div class="auth-card">
+    <div class="brand"><span class="dot"></span>Marginalia</div>
+    <div class="tagline">pick up right where you left off</div>
+    <div id="signin-error"></div>
+    <div class="field"><label>Email</label><input id="si-email" type="email" placeholder="you@example.com"></div>
+    <div class="field" id="si-pass-field"><label>Password</label><input id="si-pass" type="password" placeholder="••••••••"></div>
+    <div style="text-align:right;font-size:12px;margin-top:-6px;" id="si-forgot-link">
+      <a style="color:var(--accent-teal);cursor:pointer;" onclick="showScreen('forgot')">Forgot password?</a>
+    </div>
+    <button class="btn-primary" id="si-submit-btn" onclick="handleSignin()">Sign in</button>
+    <button class="btn-primary hidden" id="si-otp-btn" onclick="handleSendOtpLogin()">Send OTP Code</button>
+    <div class="switch-link" id="si-toggle-mode">Want to sign in without password? <a onclick="toggleSigninMode(true)">Use OTP Login</a></div>
+    <div class="switch-link hidden" id="si-toggle-mode-back">Prefer password? <a onclick="toggleSigninMode(false)">Use Password Login</a></div>
+    <div class="divider">OR</div>
+    <button class="btn-google" onclick="handleGoogleLogin()">
+      <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.5 5.5 29.6 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.3-.1-2.6-.4-3.9z"/><path fill="#4CAF50" d="M24 44.5c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.4C29.6 35.7 26.9 36.5 24 36.5c-5.3 0-9.7-3.1-11.3-7.6l-6.6 5.1C9 40 15.9 44.5 24 44.5z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.2 5.6l6.6 5.4C39.9 37.7 44.5 31.6 44.5 24c0-1.3-.1-2.6-.9-3.9z"/></svg>
+      Continue with Google
+    </button>
+    <div class="switch-link">New here? <a onclick="showScreen('signup')">Create an account</a></div>
+  </div>
+</div>
+
+<!-- ================= FORGOT PASSWORD ================= -->
+<div class="auth-wrap hidden" id="screen-forgot">
+  <div class="auth-card">
+    <a class="back-link" onclick="showScreen('signin')">← Back</a>
+    <div class="brand" style="margin-top:14px;"><span class="dot"></span>Reset password</div>
+    <div class="tagline">we'll send a reset link to your email</div>
+    <div id="forgot-error"></div>
+    <div class="field"><label>Registered email</label><input id="fp-contact" type="email" placeholder="you@example.com"></div>
+    <button class="btn-primary" onclick="handleForgot()">Send reset link</button>
+  </div>
+</div>
+
+<!-- ================= OTP VERIFICATION ================= -->
+<div class="auth-wrap hidden" id="screen-otp">
+  <div class="auth-card">
+    <a class="back-link" onclick="showScreen('signin')">← Back</a>
+    <div class="brand" style="margin-top:14px;"><span class="dot"></span>Enter OTP Code</div>
+    <div class="tagline">We sent a 6-digit confirmation code to:</div>
+    <div style="font-weight:600; text-align:center; margin-bottom:18px; color:var(--accent-teal);" id="otp-email-display">user@example.com</div>
+    <div id="otp-error"></div>
+    <div class="field">
+      <label>6-Digit Code</label>
+      <input id="otp-code" type="text" maxlength="6" placeholder="000000" style="text-align:center; letter-spacing:10px; font-size:24px; font-weight:700; height:50px;">
+    </div>
+    <button class="btn-primary" onclick="handleVerifyOtp()">Verify Code</button>
+    <div class="switch-link">Didn't get the email? <a onclick="handleResendOtp()">Resend Code</a></div>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="screen-dashboard">
+  <header id="dash-hd">
+    <div class="dbrand"><span class="dot"></span>Marginalia</div>
+    <div class="duser">
+      <div class="avatar" id="av">?</div>
+      <span class="uname" id="uname">Student</span>
+      <button class="btn-so" onclick="signOut()">Sign out</button>
+    </div>
+  </header>
+  <div id="dash-body">
+    <div class="hero">
+      <h2 id="greet">Welcome!</h2>
+      <p>All your course notebooks in one place.</p>
+      <div class="hstats">
+        <div class="hstat"><div class="hstat-n" id="st-c">0</div><div class="hstat-l">Courses</div></div>
+        <div class="hstat"><div class="hstat-n" id="st-p">0</div><div class="hstat-l">Pages</div></div>
+      </div>
+    </div>
+    <div class="sec-hd">
+      <h3>My Courses</h3>
+      <button class="btn-nc" onclick="openNCModal()">+ New Course</button>
+    </div>
+    <div id="course-grid"></div>
+  </div>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div id="screen-editor">
+  <div id="menubar">
+    <div class="mbrandbar"><span class="dot"></span>Marginalia</div>
+
+    <div class="mitem" id="mn-file">
+      <button class="mtrig" onclick="toggleMenu('mn-file')">File</button>
+      <div class="mdrop">
+        <div class="mact-item" onclick="mdo('dash')">🏠 Home (Dashboard)</div>
+        <div class="msep"></div>
+        <div class="mact-item" onclick="mdo('newpage')">📄 New Page</div>
+        <div class="mact-item" onclick="mdo('openh')">📂 Open Recent</div>
+        <div class="msep"></div>
+        <div class="mact-item" onclick="mdo('save')">💾 Save</div>
+        <div class="mact-item has-sub">🗂️ Save As
+          <div class="submenu">
+            <div class="mact-item" onclick="mdo('savepdf')">📄 PDF Document</div>
+            <div class="mact-item" onclick="mdo('savejpg')">🖼️ JPG Image</div>
+            <div class="mact-item" onclick="mdo('savejson')">📦 Backup (.json)</div>
+          </div>
+        </div>
+        <div class="msep"></div>
+        <div class="mact-item" onclick="mdo('hist')">🕘 History</div>
+        <div class="mact-item" onclick="mdo('print')">🖨️ Print</div>
+        <div class="mact-item" onclick="mdo('export')">📤 Export</div>
+        <div class="msep"></div>
+        <div class="mact-item" onclick="mdo('close')">✖ Close</div>
+      </div>
+    </div>
+
+    <div class="mitem" id="mn-home">
+      <button class="mtrig" onclick="toggleRibbon()">Home</button>
+    </div>
+
+    <div class="mitem" id="mn-view">
+      <button class="mtrig" onclick="toggleMenu('mn-view')">View</button>
+      <div class="mdrop">
+        <div class="mact-item" onclick="toggleThumbs()">🖼️ Thumbnail panel</div>
+        <div class="msep"></div>
+        <div class="mact-item" onclick="setZoom(.75)">75%</div>
+        <div class="mact-item" onclick="setZoom(1)">100%</div>
+        <div class="mact-item" onclick="setZoom(1.25)">125%</div>
+        <div class="mact-item" onclick="setZoom(1.5)">150%</div>
+      </div>
+    </div>
+
+    <div class="msp"></div>
+    <span class="mconame" id="ed-coname"></span>
+    <div class="msp"></div>
+    <span class="si" id="save-indicator"></span>
+    <button class="mbk" onclick="mdo('dash')">← Dashboard</button>
+  </div>
+
+  <div id="ribbon">
+    <div class="rgrp">
+      <div class="rctrls">
+        <button class="rbn" onclick="clip('cut')">✂ Cut</button>
+        <button class="rbn" onclick="clip('copy')">⎘ Copy</button>
+      </div>
+      <div class="rlbl">Clipboard</div>
+    </div>
+    <div class="rgrp">
+      <div class="rctrls">
+        <select class="rsel" id="rb-ff" onchange="fontProp()">
+          <option value="Kalam">Kalam</option>
+          <option value="Fraunces">Fraunces</option>
+          <option value="Inter">Inter</option>
+          <option value="Georgia">Georgia</option>
+          <option value="'Courier New'">Courier New</option>
+        </select>
+        <select class="rsel" id="rb-fs" onchange="fontProp()" style="width:54px">
+          <option>10</option><option>12</option><option selected>18</option>
+          <option>24</option><option>32</option><option>48</option>
+        </select>
+        <button class="rbn sq" id="rb-b" onclick="fontStyle('bold')"><b>B</b></button>
+        <button class="rbn sq" id="rb-i" onclick="fontStyle('italic')"><i>I</i></button>
+        <button class="rbn sq" id="rb-u" onclick="fontStyle('under')"><u>U</u></button>
+      </div>
+      <div class="rlbl">Font</div>
+    </div>
+    <div class="rgrp">
+      <div class="rctrls">
+        <button class="rbn sq" id="rb-al" onclick="setAlign('left')">⬅</button>
+        <button class="rbn sq on" id="rb-ac" onclick="setAlign('center')">☰</button>
+        <button class="rbn sq" id="rb-ar" onclick="setAlign('right')">➡</button>
+        <select class="rsel" id="rb-ls" onchange="fontProp()" style="width:64px">
+          <option value="1.0">1.0×</option>
+          <option value="1.2" selected>1.2×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2.0">2.0×</option>
+        </select>
+      </div>
+      <div class="rlbl">Paragraph</div>
+    </div>
+  </div>
+
+  <div id="toolbar">
+    <div class="tgrp">
+      <button class="mbtn on" id="mode-writing" onclick="setPageMode('writing')">📝 Writing</button>
+      <button class="mbtn" id="mode-graph"   onclick="setPageMode('graph')">📈 Graph</button>
+      <button class="mbtn" id="mode-drawing" onclick="setPageMode('drawing')">🎨 Drawing</button>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <button class="tbtn on" id="tool-pen"      onclick="setTool('pen')">✏️ Pen</button>
+      <button class="tbtn"    id="tool-ball"     onclick="setTool('ball')">🖊 Ball</button>
+      <button class="tbtn"    id="tool-fountain" onclick="setTool('fountain')">✒️ Fount</button>
+      <button class="tbtn"    id="tool-brush"    onclick="setTool('brush')">🖌 Brush</button>
+      <button class="tbtn"    id="tool-hl"       onclick="setTool('hl')">🖍 Marker</button>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <button class="tbtn" id="tool-text"   onclick="setTool('text')">🔤 Text</button>
+      <button class="tbtn" id="tool-line"   onclick="setTool('line')">📏 Line</button>
+      <button class="tbtn" id="tool-rect"   onclick="setTool('rect')">⬜ Rect</button>
+      <button class="tbtn" id="tool-circle" onclick="setTool('circle')">⭕ Circle</button>
+      <button class="tbtn" id="tool-arrow"  onclick="setTool('arrow')">↗ Arrow</button>
+      <button class="tbtn" id="tool-eraser" onclick="setTool('eraser')">🧽 Erase</button>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <button class="tbtn" onclick="undoA()">↶ Undo</button>
+      <button class="tbtn" onclick="redoA()">↷ Redo</button>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <input type="range" id="szsld" min="1" max="24" value="3" oninput="setSz(this.value)">
+      <span id="szlbl">3px</span>
+      <input type="range" id="opacsld" min="10" max="65" value="35" oninput="setOpac(this.value)" title="Opacity">
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <div class="cdot on" style="background:#1B2A4A" data-c="#1B2A4A" onclick="pickC(this)"></div>
+      <div class="cdot"    style="background:#2563EB" data-c="#2563EB" onclick="pickC(this)"></div>
+      <div class="cdot"    style="background:#C0392B" data-c="#C0392B" onclick="pickC(this)"></div>
+      <div class="cdot"    style="background:#2F6F62" data-c="#2F6F62" onclick="pickC(this)"></div>
+      <div class="cdot"    style="background:#E8A33D" data-c="#E8A33D" onclick="pickC(this)"></div>
+      <div class="cdot"    style="background:#9333EA" data-c="#9333EA" onclick="pickC(this)"></div>
+      <div class="cdot"    style="background:#EA580C" data-c="#EA580C" onclick="pickC(this)"></div>
+      <input type="color" id="ccolor" value="#1B2A4A" oninput="setCC(this.value)">
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <button class="tbtn" id="input-mode-btn" onclick="toggleInputMode()">✍️ <span id="input-mode-label">Pen mode</span></button>
+    </div>
+    <div class="tsep"></div>
+    <div class="zctrl">
+      <button class="zbtn" onclick="adjZ(-.25)">−</button>
+      <span id="zlbl">100%</span>
+      <button class="zbtn" onclick="adjZ(.25)">＋</button>
+    </div>
+  </div>
+
+  <div id="edbody">
+    <div id="thumbpanel"></div>
+    <div id="cvarea"></div>
+  </div>
+
+  <div id="pgnav">
+    <button class="pgb" id="pgprev" onclick="navPg(-1)">← Prev</button>
+    <span id="pginfo">Page 1 / 1</span>
+    <button class="pgb pgadd" onclick="addPg()">+ Page</button>
+    <button class="pgb" id="pgnext" onclick="navPg(1)">Next →</button>
+    <button class="pgb pgdel" onclick="delPg()">🗑 Delete page</button>
+  </div>
+
+  <div id="statusbar">
+    <span class="si">Course: <strong id="sb-co">—</strong></span>
+    <span class="si">Mode: <strong id="sb-md">Writing</strong></span>
+    <span class="si">Tool: <strong id="sb-tl">Pen</strong></span>
+    <span class="si" id="sb-xy">Pos: 0, 0</span>
+    <span class="si">Input: <strong id="status-input">Pen/Touch</strong></span>
+  </div>
+</div>
+
+<!-- ================= NEW COURSE MODAL ================= -->
+<div class="moverlay" id="ncm">
+  <div class="modal">
+    <h2>New course</h2>
+    <div class="msub">Set up your digital exercise book</div>
+    <div class="fg2"><label class="fl2">Course name</label><input class="fi2" id="nc-name" placeholder="Pure Mathematics"></div>
+    <div style="display:flex;gap:12px;">
+      <div class="fg2" style="flex:1"><label class="fl2">Date created</label><input class="fi2" id="nc-date" type="date"></div>
+      <div class="fg2" style="flex:1"><label class="fl2">Time created</label><input class="fi2" id="nc-time" type="time"></div>
+    </div>
+    <div class="fg2"><label class="fl2">Level / Form</label><input class="fi2" id="nc-level" placeholder="Form 2 / Level 300"></div>
+    <div class="fg2"><label class="fl2">Default page type</label>
+      <select class="fi2" id="nc-mode">
+        <option value="writing">📝 Writing book (lined)</option>
+        <option value="graph">📈 Graph book</option>
+        <option value="drawing">🎨 Drawing book</option>
+      </select>
+    </div>
+    <div class="fg2"><label class="fl2">Icon</label><div class="emojirow" id="nc-emoji"></div></div>
+    <div class="mact">
+      <button class="btn-g" onclick="closeM('ncm')">Cancel</button>
+      <button class="btn-p" onclick="createCourse()">Create course</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CONFIRM MODAL ================= -->
+<div class="moverlay" id="cfm">
+  <div class="modal">
+    <h3 id="cf-t">Confirm</h3>
+    <div class="msub" id="cf-b"></div>
+    <div class="mact">
+      <button class="btn-g" onclick="closeM('cfm')">Cancel</button>
+      <button class="btn-d" id="cf-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HISTORY MODAL ================= -->
+<div class="moverlay" id="hm">
+  <div class="modal">
+    <h3>Recent courses</h3>
+    <div class="msub">Your recently opened notebooks</div>
+    <div id="hlist" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
+    <div class="mact"><button class="btn-g" onclick="closeM('hm')">Close</button></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<!-- Load main app as ES module -->
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

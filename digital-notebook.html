@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marginalia — Digital Notebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Kalam:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --paper:#FAF6EC;
+  --paper-dark:#F0EADC;
+  --ink:#1B2A4A;
+  --ink2:#233150;
+  --margin-red:#C0392B;
+  --accent-teal:#2F6F62;
+  --accent-teal-l:#3d8c79;
+  --graphite:#4A4A48;
+  --amber:#E8A33D;
+  --amber2:#F5C842;
+  --rule-blue:#B9CEE2;
+  --spiral:#8f9a95;
+  --bdr:#e2dac6;
+  --t3:#a89f8a;
+  --blue:#1565C0;
+  --sh1:0 2px 8px rgba(27,42,74,.08);
+  --sh2:0 10px 28px -8px rgba(27,42,74,.28);
+  --sh3:0 20px 56px rgba(0,0,0,.28);
+  --r1:5px;--r2:10px;--r3:18px;--r4:28px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;font-family:'Inter',sans-serif;color:var(--ink);background:var(--paper-dark);}
+.hidden{display:none !important;}
+button{font-family:'Inter',sans-serif;cursor:pointer;}
+input,select,textarea{font-family:'Inter',sans-serif;}
+
+/* ============================================================
+   AUTH SCREENS  (unchanged from original — do not restyle)
+============================================================ */
+.auth-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(47,111,98,0.08), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(232,163,61,0.10), transparent 40%),
+    var(--paper-dark);
+  padding:32px;
+}
+.auth-card{
+  background:var(--paper);
+  width:100%;max-width:420px;
+  border-radius:4px;
+  box-shadow:0 1px 0 rgba(27,42,74,0.05), 0 20px 40px -20px rgba(27,42,74,0.35);
+  padding:40px 36px 32px;
+  position:relative;
+  border-left:6px solid var(--accent-teal);
+}
+.brand{
+  font-family:'Fraunces',serif;font-weight:600;font-size:28px;letter-spacing:-0.02em;
+  display:flex;align-items:center;gap:10px;margin-bottom:4px;
+}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--margin-red);display:inline-block;}
+.tagline{font-size:13px;color:var(--graphite);margin-bottom:26px;font-style:italic;font-family:'Fraunces',serif;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--graphite);margin-bottom:5px;}
+.field input,.field select{
+  width:100%;padding:10px 12px;border:1px solid #d8d0bc;border-radius:3px;background:#fff;
+  font-size:14px;color:var(--ink);
+}
+.field input:focus,.field select:focus{outline:2px solid var(--accent-teal);outline-offset:1px;border-color:var(--accent-teal);}
+.row2{display:flex;gap:12px;}
+.row2 .field{flex:1;}
+.btn-primary{
+  width:100%;padding:12px;background:var(--ink);color:var(--paper);border:none;border-radius:3px;
+  font-size:14px;font-weight:600;margin-top:8px;transition:background .15s;
+}
+.btn-primary:hover{background:var(--accent-teal);}
+.btn-google{
+  width:100%;padding:11px;background:#fff;border:1px solid #d8d0bc;border-radius:3px;
+  font-size:14px;font-weight:600;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.btn-google:hover{border-color:var(--accent-teal);}
+.divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:#a89f8a;font-size:12px;}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:#e2dac6;}
+.switch-link{text-align:center;font-size:13px;margin-top:18px;color:var(--graphite);}
+.switch-link a{color:var(--accent-teal);font-weight:600;text-decoration:none;cursor:pointer;}
+.error-msg{background:#fbeae7;color:var(--margin-red);font-size:12px;padding:8px 10px;border-radius:3px;margin-bottom:12px;border:1px solid #f0c3bb;}
+.info-msg{background:#eaf2ef;color:var(--accent-teal);font-size:12px;padding:8px 10px;border-radius:3px;margin-bottom:12px;border:1px solid #c9e0d8;}
+.otp-boxes{display:flex;gap:8px;justify-content:center;margin:18px 0;}
+.otp-boxes input{width:42px;height:50px;text-align:center;font-size:20px;font-weight:600;border:1px solid #d8d0bc;border-radius:3px;}
+.back-link{position:absolute;top:18px;left:18px;font-size:12px;color:var(--graphite);cursor:pointer;text-decoration:none;}
+
+/* ============================================================
+   DASHBOARD
+============================================================ */
+#screen-dashboard{display:none;height:100vh;flex-direction:column;background:var(--paper-dark);}
+#screen-dashboard.active{display:flex;}
+#dash-hd{background:linear-gradient(135deg,var(--ink),var(--ink2));padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:var(--sh2);}
+.dbrand{display:flex;align-items:center;gap:10px;color:#fff;font-family:'Fraunces',serif;font-weight:600;font-size:19px;}
+.dbrand .dot{width:9px;height:9px;border-radius:50%;background:var(--margin-red);}
+.duser{display:flex;align-items:center;gap:10px;}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--ink);border:2px solid rgba(255,255,255,.3);}
+.uname{color:#fff;font-size:13px;font-weight:600;}
+.btn-so{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);color:#fff;border-radius:var(--r1);padding:7px 14px;font-size:12px;font-weight:600;}
+.btn-so:hover{background:rgba(255,255,255,.22);}
+#dash-body{flex:1;overflow-y:auto;padding:28px 24px 60px;max-width:1080px;margin:0 auto;width:100%;}
+.hero{background:linear-gradient(135deg,var(--ink) 0%,#2b3d63 60%,var(--accent-teal) 130%);border-radius:var(--r3);padding:30px 32px;color:#fff;margin-bottom:28px;position:relative;overflow:hidden;box-shadow:var(--sh2);}
+.hero::before{content:'📔';position:absolute;right:26px;top:50%;transform:translateY(-50%);font-size:84px;opacity:.12;}
+.hero h2{font-family:'Fraunces',serif;font-size:23px;font-weight:600;margin-bottom:6px;}
+.hero p{font-size:13px;opacity:.75;margin-bottom:18px;}
+.hstats{display:flex;gap:16px;flex-wrap:wrap;}
+.hstat{background:rgba(255,255,255,.1);border-radius:var(--r1);padding:10px 18px;text-align:center;}
+.hstat-n{font-size:24px;font-weight:800;color:var(--amber2);}
+.hstat-l{font-size:10px;opacity:.65;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.sec-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.sec-hd h3{font-family:'Fraunces',serif;font-size:16px;font-weight:600;}
+.btn-nc{background:var(--ink);color:#fff;border:none;border-radius:var(--r1);padding:9px 18px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;}
+.btn-nc:hover{background:var(--accent-teal);}
+#course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;}
+.ccard{background:var(--paper);border-radius:var(--r2);padding:18px 16px;cursor:pointer;box-shadow:var(--sh1);border:1.5px solid var(--bdr);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s;}
+.ccard-bar{position:absolute;top:0;left:0;right:0;height:4px;}
+.ccard:hover{transform:translateY(-3px);box-shadow:var(--sh2);}
+.cci{font-size:28px;margin-bottom:10px;display:block;}
+.ccn{font-size:14px;font-weight:700;margin-bottom:3px;word-break:break-word;}
+.ccl{font-size:11px;color:var(--graphite);margin-bottom:2px;}
+.ccm{font-size:10px;color:var(--t3);}
+.cdel{position:absolute;top:10px;right:10px;width:24px;height:24px;background:rgba(192,57,43,.1);color:var(--margin-red);border:none;border-radius:50%;font-size:12px;display:none;align-items:center;justify-content:center;}
+.ccard:hover .cdel{display:flex;}
+.cdel:hover{background:var(--margin-red);color:#fff;}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--graphite);font-family:'Fraunces',serif;font-style:italic;}
+.empty .ei{font-size:52px;margin-bottom:12px;}
+
+/* ============================================================
+   MODALS
+============================================================ */
+.moverlay{position:fixed;inset:0;background:rgba(27,42,74,.45);backdrop-filter:blur(4px);z-index:900;display:none;align-items:center;justify-content:center;padding:20px;}
+.moverlay.open{display:flex;}
+.modal{background:var(--paper);border-radius:var(--r3);padding:28px;width:100%;max-width:440px;box-shadow:var(--sh3);border-left:6px solid var(--accent-teal);}
+.modal h2,.modal h3{font-family:'Fraunces',serif;font-weight:600;margin-bottom:5px;}
+.msub{font-size:13px;color:var(--graphite);margin-bottom:20px;}
+.mact{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+.fg2{margin-bottom:13px;}
+.fl2{font-size:11px;font-weight:700;color:var(--graphite);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;display:block;}
+.fi2{width:100%;padding:10px 12px;border:1.5px solid var(--bdr);border-radius:var(--r1);font-size:14px;color:var(--ink);background:#fff;outline:none;}
+.fi2:focus{border-color:var(--accent-teal);}
+.emojirow{display:flex;gap:6px;flex-wrap:wrap;}
+.eopt{width:34px;height:34px;border-radius:7px;border:2px solid var(--bdr);background:var(--paper-dark);font-size:17px;display:flex;align-items:center;justify-content:center;}
+.eopt.sel{border-color:var(--accent-teal);background:#eaf2ef;}
+.btn-p{background:var(--accent-teal);color:#fff;border:none;border-radius:var(--r1);padding:10px 20px;font-size:13px;font-weight:700;}
+.btn-p:hover{background:var(--ink);}
+.btn-g{background:transparent;color:var(--graphite);border:1.5px solid var(--bdr);border-radius:var(--r1);padding:10px 20px;font-size:13px;font-weight:600;}
+.btn-g:hover{border-color:var(--graphite);}
+.btn-d{background:var(--margin-red);color:#fff;border:none;border-radius:var(--r1);padding:10px 20px;font-size:13px;font-weight:700;}
+.btn-d:hover{background:#a4342a;}
+
+/* ============================================================
+   EDITOR
+============================================================ */
+#screen-editor{display:none;height:100vh;flex-direction:column;background:var(--ink2);}
+#screen-editor.active{display:flex;}
+
+#menubar{background:var(--ink);height:36px;display:flex;align-items:stretch;flex-shrink:0;border-bottom:1px solid #0f1830;z-index:200;position:relative;padding:0 8px;gap:2px;}
+.mbrandbar{display:flex;align-items:center;gap:8px;padding:0 14px 0 4px;border-right:1px solid rgba(255,255,255,.1);margin-right:4px;color:#fff;font-family:'Fraunces',serif;font-size:14px;font-weight:600;}
+.mbrandbar .dot{width:8px;height:8px;border-radius:50%;background:var(--margin-red);}
+.mitem{position:relative;display:flex;align-items:center;}
+.mtrig{padding:0 12px;height:100%;background:transparent;border:none;color:rgba(255,255,255,.8);font-size:13px;font-weight:500;cursor:pointer;border-radius:4px;transition:background .14s;}
+.mtrig:hover,.mitem.open .mtrig{background:rgba(255,255,255,.12);color:#fff;}
+.mdrop{position:absolute;top:100%;left:0;background:var(--ink);border:1px solid rgba(255,255,255,.12);border-radius:0 var(--r1) var(--r1) var(--r1);min-width:210px;box-shadow:0 10px 36px rgba(0,0,0,.5);display:none;z-index:300;}
+.mitem.open .mdrop{display:block;}
+.mact-item{padding:9px 16px;color:rgba(255,255,255,.78);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .12s;position:relative;white-space:nowrap;}
+.mact-item:hover{background:rgba(255,255,255,.1);color:#fff;}
+.msep{height:1px;background:rgba(255,255,255,.09);margin:3px 0;}
+.msp{flex:1;}
+.mconame{color:var(--amber2);font-size:13px;font-weight:700;align-self:center;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mbk{padding:0 14px;background:rgba(232,163,61,.15);border:1px solid rgba(232,163,61,.32);border-radius:6px;color:var(--amber2);font-size:12px;font-weight:600;cursor:pointer;margin:6px 0;align-self:center;}
+.mbk:hover{background:rgba(232,163,61,.28);}
+.has-sub::after{content:'▶';margin-left:auto;font-size:9px;opacity:.5;padding-left:14px;}
+.submenu{position:absolute;left:100%;top:0;background:var(--ink);border:1px solid rgba(255,255,255,.12);border-radius:var(--r1);min-width:170px;box-shadow:0 8px 28px rgba(0,0,0,.45);display:none;}
+.mact-item:hover>.submenu{display:block;}
+
+#ribbon{background:var(--ink2);border-bottom:1.5px solid #182240;padding:7px 14px;display:none;align-items:stretch;gap:0;flex-shrink:0;overflow-x:auto;}
+#ribbon.on{display:flex;}
+.rgrp{display:flex;flex-direction:column;padding:0 16px;border-right:1px solid rgba(255,255,255,.08);gap:4px;min-width:fit-content;}
+.rgrp:last-child{border-right:none;}
+.rctrls{display:flex;align-items:center;gap:5px;}
+.rlbl{font-size:9px;color:rgba(255,255,255,.35);text-align:center;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+.rbn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);border-radius:5px;color:rgba(255,255,255,.8);font-size:13px;padding:5px 9px;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.rbn:hover{background:rgba(255,255,255,.16);color:#fff;}
+.rbn.on{background:var(--amber);color:var(--ink);border-color:var(--amber);font-weight:700;}
+.rbn.sq{width:30px;justify-content:center;padding:5px;}
+.rsel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:5px;color:#fff;font-size:12px;padding:5px 8px;cursor:pointer;outline:none;}
+.rsel option{background:var(--ink);color:#fff;}
+
+#toolbar{background:var(--ink2);border-bottom:1.5px solid #182240;padding:6px 14px;display:flex;align-items:center;gap:7px;flex-shrink:0;overflow-x:auto;}
+.tsep{width:1.5px;height:26px;background:rgba(255,255,255,.11);flex-shrink:0;}
+.tgrp{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.mbtn{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);border-radius:var(--r1);color:rgba(255,255,255,.78);font-size:12px;font-weight:600;padding:6px 12px;cursor:pointer;white-space:nowrap;}
+.mbtn:hover{background:rgba(255,255,255,.15);color:#fff;}
+.mbtn.on{background:var(--accent-teal);border-color:var(--accent-teal-l);color:#fff;}
+.tbtn{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.09);border-radius:7px;color:rgba(255,255,255,.72);font-size:11px;font-weight:600;padding:6px 10px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.tbtn:hover{background:rgba(255,255,255,.13);color:#fff;}
+.tbtn.on{background:var(--amber);border-color:var(--amber2);color:var(--ink);font-weight:700;}
+.cdot{width:21px;height:21px;border-radius:50%;border:2.5px solid rgba(255,255,255,.14);cursor:pointer;flex-shrink:0;}
+.cdot:hover{transform:scale(1.15);}
+.cdot.on{border-color:#fff;box-shadow:0 0 0 2.5px rgba(255,255,255,.4);}
+#szsld,#opacsld{-webkit-appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,.18);outline:none;cursor:pointer;}
+#szsld{width:78px;}
+#opacsld{width:58px;display:none;}
+#szsld::-webkit-slider-thumb,#opacsld::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--amber);cursor:pointer;}
+#szlbl{font-size:11px;color:rgba(255,255,255,.55);font-weight:600;min-width:26px;}
+#ccolor{width:23px;height:23px;border-radius:50%;border:2.5px solid rgba(255,255,255,.28);cursor:pointer;padding:0;}
+.zctrl{display:flex;align-items:center;gap:5px;}
+.zbtn{width:23px;height:23px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:4px;color:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.zbtn:hover{background:rgba(255,255,255,.18);}
+#zlbl{font-size:11px;color:rgba(255,255,255,.65);min-width:32px;text-align:center;font-weight:600;}
+
+#edbody{flex:1;display:flex;overflow:hidden;position:relative;}
+#thumbpanel{width:104px;background:#141d33;border-right:1px solid rgba(255,255,255,.07);overflow-y:auto;padding:10px 7px;flex-shrink:0;display:flex;flex-direction:column;gap:7px;transition:width .2s ease;}
+#thumbpanel.closed{width:0;padding:0;overflow:hidden;}
+.thi{border-radius:5px;overflow:hidden;cursor:pointer;border:2px solid rgba(255,255,255,.1);position:relative;aspect-ratio:.76;background:#fff;}
+.thi.on{border-color:var(--amber);}
+.thi:hover{border-color:rgba(255,255,255,.38);}
+.thi canvas{width:100%;height:100%;display:block;}
+.thnum{position:absolute;bottom:2px;right:3px;font-size:9px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.5);border-radius:3px;padding:1px 4px;font-weight:700;}
+
+#cvarea{flex:1;overflow:auto;background:#DCD6C4;padding:24px;display:flex;flex-direction:column;align-items:center;gap:24px;touch-action:none;}
+.pgwrap{position:relative;flex-shrink:0;box-shadow:0 8px 28px rgba(0,0,0,.35);border-radius:2px;}
+.pgwrap.active-pg{box-shadow:0 0 0 2px var(--amber),0 10px 36px rgba(0,0,0,.4);}
+.pgwrap canvas{display:block;touch-action:none;}
+.pglbl{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--graphite);font-weight:600;white-space:nowrap;font-family:'Fraunces',serif;font-style:italic;}
+.spiral{
+  position:absolute;left:-14px;top:0;bottom:0;width:28px;
+  background-image:radial-gradient(circle, var(--spiral) 4px, transparent 5px);
+  background-size:28px 26px;background-position:0 10px;background-repeat:repeat-y;opacity:.7;
+}
+
+#pgnav{background:var(--ink);height:40px;display:flex;align-items:center;justify-content:center;gap:9px;flex-shrink:0;border-top:1px solid rgba(0,0,0,.28);}
+.pgb{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:6px;color:rgba(255,255,255,.78);font-size:12px;font-weight:600;padding:6px 14px;cursor:pointer;}
+.pgb:hover{background:rgba(255,255,255,.17);color:#fff;}
+.pgb:disabled{opacity:.32;cursor:not-allowed;}
+.pgadd{background:var(--accent-teal);border-color:var(--accent-teal-l);color:#fff;}
+.pgadd:hover{background:var(--accent-teal-l);}
+.pgdel{color:#f19b91;border-color:rgba(241,155,145,.28);}
+#pginfo{font-size:12px;font-weight:600;color:rgba(255,255,255,.65);min-width:76px;text-align:center;}
+
+#statusbar{background:#0f1830;height:24px;display:flex;align-items:center;padding:0 14px;gap:18px;flex-shrink:0;}
+.si{font-size:11px;color:rgba(255,255,255,.38);}
+.si strong{color:rgba(255,255,255,.65);}
+
+#toasts{position:fixed;bottom:26px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:7px;}
+.toast{background:var(--ink);color:#fff;padding:11px 18px;border-radius:var(--r2);font-size:13px;font-weight:600;box-shadow:var(--sh2);border-left:4px solid var(--amber);max-width:320px;animation:tin .25s ease;}
+.toast.err{background:var(--margin-red);border-left-color:#e8756a;}
+.toast.inf{background:var(--blue);border-left-color:#6ab0f5;}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+@media print{
+  #menubar,#toolbar,#ribbon,#thumbpanel,#pgnav,#statusbar,#toasts,.moverlay{display:none !important;}
+  #screen-editor{background:#fff;}
+  #cvarea{overflow:visible;padding:0;background:#fff;gap:0;}
+  .pgwrap{box-shadow:none;margin:0;page-break-after:always;}
+  .pglbl,.spiral{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SIGN UP ================= -->
+<div class="auth-wrap" id="screen-signup">
+  <div class="auth-card">
+    <div class="brand"><span class="dot"></span>Marginalia</div>
+    <div class="tagline">a notebook that fits in your pocket</div>
+    <div id="signup-error"></div>
+    <div class="row2">
+      <div class="field"><label>First name</label><input id="su-first" placeholder="Ama"></div>
+      <div class="field"><label>Last name</label><input id="su-last" placeholder="Boateng"></div>
+    </div>
+    <div class="field"><label>Phone number</label><input id="su-phone" placeholder="+233 24 000 0000"></div>
+    <div class="field"><label>Email</label><input id="su-email" type="email" placeholder="you@example.com"></div>
+    <div class="row2">
+      <div class="field"><label>Password</label><input id="su-pass" type="password" placeholder="••••••••"></div>
+      <div class="field"><label>Confirm password</label><input id="su-pass2" type="password" placeholder="••••••••"></div>
+    </div>
+    <button class="btn-primary" onclick="handleSignup()">Create account</button>
+    <div class="divider">OR</div>
+    <button class="btn-google" onclick="handleGoogleSignup()">
+      <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.5 5.5 29.6 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.5 6.5 29.6 4.5 24 4.5 15.9 4.5 8.9 9 6.3 14.7z"/><path fill="#4CAF50" d="M24 44.5c5.5 0 10.4-1.9 14.2-5.1l-6.6-5.4C29.6 35.7 26.9 36.5 24 36.5c-5.3 0-9.7-3.1-11.3-7.6l-6.6 5.1C9 40 15.9 44.5 24 44.5z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.2-4.2 5.6l6.6 5.4C39.9 37.7 44.5 31.6 44.5 24c0-1.3-.1-2.6-.9-3.9z"/></svg>
+      Sign up with Google
+    </button>
+    <div class="switch-link">Already have an account? <a onclick="showScreen('signin')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- ================= SIGN IN ================= -->
+<div class="auth-wrap hidden" id="screen-signin">
+  <div class="auth-card">
+    <div class="brand"><span class="dot"></span>Marginalia</div>
+    <div class="tagline">pick up right where you left off</div>
+    <div id="signin-error"></div>
+    <div class="field"><label>Email</label><input id="si-email" type="email" placeholder="you@example.com"></div>
+    <div class="field"><label>Password</label><input id="si-pass" type="password" placeholder="••••••••"></div>
+    <div style="text-align:right;font-size:12px;margin-top:-6px;"><a style="color:var(--accent-teal);cursor:pointer;" onclick="showScreen('forgot')">Forgot password?</a></div>
+    <button class="btn-primary" onclick="handleSignin()">Sign in</button>
+    <div class="divider">OR</div>
+    <button class="btn-google" onclick="handleGoogleSignup()">
+      <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.9 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.5 5.5 29.6 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+      Continue with Google
+    </button>
+    <div class="switch-link">New here? <a onclick="showScreen('signup')">Create an account</a></div>
+  </div>
+</div>
+
+<!-- ================= FORGOT PASSWORD ================= -->
+<div class="auth-wrap hidden" id="screen-forgot">
+  <div class="auth-card">
+    <a class="back-link" onclick="showScreen('signin')">&larr; Back</a>
+    <div class="brand" style="margin-top:14px;"><span class="dot"></span>Reset password</div>
+    <div class="tagline">we'll send a code to confirm it's you</div>
+    <div id="forgot-error"></div>
+    <div class="field"><label>Registered email or phone number</label><input id="fp-contact" placeholder="you@example.com or +233 24 000 0000"></div>
+    <button class="btn-primary" onclick="handleForgot()">Send verification code</button>
+  </div>
+</div>
+
+<!-- ================= OTP ================= -->
+<div class="auth-wrap hidden" id="screen-otp">
+  <div class="auth-card">
+    <a class="back-link" onclick="showScreen(otpReturnScreen)">&larr; Back</a>
+    <div class="brand" style="margin-top:14px;"><span class="dot"></span>Enter code</div>
+    <div class="tagline" id="otp-sub">we sent a 6-digit code to your email</div>
+    <div id="otp-error"></div>
+    <div class="otp-boxes">
+      <input maxlength="1" oninput="otpNext(this)"><input maxlength="1" oninput="otpNext(this)">
+      <input maxlength="1" oninput="otpNext(this)"><input maxlength="1" oninput="otpNext(this)">
+      <input maxlength="1" oninput="otpNext(this)"><input maxlength="1" oninput="otpNext(this)">
+    </div>
+    <button class="btn-primary" onclick="handleOtpConfirm()">Verify</button>
+    <div class="switch-link">Didn't get it? <a onclick="resendOtp()">Resend code</a></div>
+  </div>
+</div>
+
+<!-- ================= SET NEW PASSWORD (after forgot-password OTP) ================= -->
+<div class="auth-wrap hidden" id="screen-newpass">
+  <div class="auth-card">
+    <div class="brand"><span class="dot"></span>Set new password</div>
+    <div class="tagline">identity confirmed — choose a new password</div>
+    <div id="newpass-error"></div>
+    <div class="field"><label>New password</label><input id="np-pass" type="password" placeholder="••••••••"></div>
+    <div class="field"><label>Confirm new password</label><input id="np-pass2" type="password" placeholder="••••••••"></div>
+    <button class="btn-primary" onclick="handleSetNewPassword()">Save new password</button>
+  </div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div id="screen-dashboard">
+  <header id="dash-hd">
+    <div class="dbrand"><span class="dot"></span>Marginalia</div>
+    <div class="duser">
+      <div class="avatar" id="av">?</div>
+      <span class="uname" id="uname">Student</span>
+      <button class="btn-so" onclick="signOut()">Sign out</button>
+    </div>
+  </header>
+  <div id="dash-body">
+    <div class="hero">
+      <h2 id="greet">Welcome!</h2>
+      <p>All your course notebooks in one place.</p>
+      <div class="hstats">
+        <div class="hstat"><div class="hstat-n" id="st-c">0</div><div class="hstat-l">Courses</div></div>
+        <div class="hstat"><div class="hstat-n" id="st-p">0</div><div class="hstat-l">Pages</div></div>
+      </div>
+    </div>
+    <div class="sec-hd">
+      <h3>My Courses</h3>
+      <button class="btn-nc" onclick="openNCModal()">+ New Course</button>
+    </div>
+    <div id="course-grid"></div>
+  </div>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div id="screen-editor">
+  <div id="menubar">
+    <div class="mbrandbar"><span class="dot"></span>Marginalia</div>
+
+    <div class="mitem" id="mn-file">
+      <button class="mtrig" onclick="toggleMenu('mn-file')">File</button>
+      <div class="mdrop">
+        <div class="mact-item" onclick="mdo('dash')">🏠 Home (Dashboard)</div>
+        <div class="msep"></div>
+        <div class="mact-item" onclick="mdo('newpage')">📄 New Page</div>
+        <div class="mact-item" onclick="mdo('openh')">📂 Open Recent</div>
+        <div class="msep"></div>
+        <div class="mact-item" onclick="mdo('save')">💾 Save</div>
+        <div class="mact-item has-sub">🗂️ Save As
+          <div class="submenu">
+            <div class="mact-item" onclick="mdo('savepdf')">📄 PDF Document</div>
+            <div class="mact-item" onclick="mdo('savejpg')">🖼️ JPG Image</div>
+            <div class="mact-item" onclick="mdo('savejson')">📦 Backup (.json)</div>
+          </div>
+        </div>
+        <div class="msep"></div>
+        <div class="mact-item" onclick="mdo('hist')">🕘 History</div>
+        <div class="mact-item" onclick="mdo('print')">🖨️ Print</div>
+        <div class="mact-item" onclick="mdo('export')">📤 Export</div>
+        <div class="msep"></div>
+        <div class="mact-item" onclick="mdo('close')">✖ Close</div>
+      </div>
+    </div>
+
+    <div class="mitem" id="mn-home">
+      <button class="mtrig" onclick="toggleRibbon()">Home</button>
+    </div>
+
+    <div class="mitem" id="mn-view">
+      <button class="mtrig" onclick="toggleMenu('mn-view')">View</button>
+      <div class="mdrop">
+        <div class="mact-item" onclick="toggleThumbs()">🖼️ Thumbnail panel</div>
+        <div class="msep"></div>
+        <div class="mact-item" onclick="setZoom(.75)">75%</div>
+        <div class="mact-item" onclick="setZoom(1)">100%</div>
+        <div class="mact-item" onclick="setZoom(1.25)">125%</div>
+        <div class="mact-item" onclick="setZoom(1.5)">150%</div>
+      </div>
+    </div>
+
+    <div class="msp"></div>
+    <span class="mconame" id="ed-coname"></span>
+    <div class="msp"></div>
+    <button class="mbk" onclick="mdo('dash')">← Dashboard</button>
+  </div>
+
+  <div id="ribbon">
+    <div class="rgrp">
+      <div class="rctrls">
+        <button class="rbn" onclick="clip('cut')">✂ Cut</button>
+        <button class="rbn" onclick="clip('copy')">⎘ Copy</button>
+      </div>
+      <div class="rlbl">Clipboard</div>
+    </div>
+    <div class="rgrp">
+      <div class="rctrls">
+        <select class="rsel" id="rb-ff" onchange="fontProp()">
+          <option value="Kalam">Kalam</option>
+          <option value="Fraunces">Fraunces</option>
+          <option value="Inter">Inter</option>
+          <option value="Georgia">Georgia</option>
+          <option value="'Courier New'">Courier New</option>
+        </select>
+        <select class="rsel" id="rb-fs" onchange="fontProp()" style="width:54px">
+          <option>10</option><option>12</option><option selected>18</option>
+          <option>24</option><option>32</option><option>48</option>
+        </select>
+        <button class="rbn sq" id="rb-b" onclick="fontStyle('bold')"><b>B</b></button>
+        <button class="rbn sq" id="rb-i" onclick="fontStyle('italic')"><i>I</i></button>
+        <button class="rbn sq" id="rb-u" onclick="fontStyle('under')"><u>U</u></button>
+      </div>
+      <div class="rlbl">Font</div>
+    </div>
+    <div class="rgrp">
+      <div class="rctrls">
+        <button class="rbn sq" id="rb-al" onclick="setAlign('left')">⬅</button>
+        <button class="rbn sq on" id="rb-ac" onclick="setAlign('center')">☰</button>
+        <button class="rbn sq" id="rb-ar" onclick="setAlign('right')">➡</button>
+        <select class="rsel" id="rb-ls" onchange="fontProp()" style="width:64px">
+          <option value="1.0">1.0×</option>
+          <option value="1.2" selected>1.2×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2.0">2.0×</option>
+        </select>
+      </div>
+      <div class="rlbl">Paragraph</div>
+    </div>
+  </div>
+
+  <div id="toolbar">
+    <div class="tgrp">
+      <button class="mbtn on" id="mode-writing" onclick="setPageMode('writing')">📝 Writing</button>
+      <button class="mbtn" id="mode-graph" onclick="setPageMode('graph')">📈 Graph</button>
+      <button class="mbtn" id="mode-drawing" onclick="setPageMode('drawing')">🎨 Drawing</button>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <button class="tbtn on" id="tool-pen" onclick="setTool('pen')">✏️ Pen</button>
+      <button class="tbtn" id="tool-ball" onclick="setTool('ball')">🖊 Ball</button>
+      <button class="tbtn" id="tool-fountain" onclick="setTool('fountain')">✒️ Fount</button>
+      <button class="tbtn" id="tool-brush" onclick="setTool('brush')">🖌 Brush</button>
+      <button class="tbtn" id="tool-hl" onclick="setTool('hl')">🖍 Marker</button>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <button class="tbtn" id="tool-text" onclick="setTool('text')">🔤 Text</button>
+      <button class="tbtn" id="tool-line" onclick="setTool('line')">📏 Line</button>
+      <button class="tbtn" id="tool-rect" onclick="setTool('rect')">⬜ Rect</button>
+      <button class="tbtn" id="tool-circle" onclick="setTool('circle')">⭕ Circle</button>
+      <button class="tbtn" id="tool-arrow" onclick="setTool('arrow')">↗ Arrow</button>
+      <button class="tbtn" id="tool-eraser" onclick="setTool('eraser')">🧽 Erase</button>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <button class="tbtn" onclick="undoA()">↶ Undo</button>
+      <button class="tbtn" onclick="redoA()">↷ Redo</button>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <input type="range" id="szsld" min="1" max="24" value="3" oninput="setSz(this.value)">
+      <span id="szlbl">3px</span>
+      <input type="range" id="opacsld" min="10" max="65" value="35" oninput="setOpac(this.value)" title="Opacity">
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <div class="cdot on" style="background:#1B2A4A" data-c="#1B2A4A" onclick="pickC(this)"></div>
+      <div class="cdot" style="background:#2563EB" data-c="#2563EB" onclick="pickC(this)"></div>
+      <div class="cdot" style="background:#C0392B" data-c="#C0392B" onclick="pickC(this)"></div>
+      <div class="cdot" style="background:#2F6F62" data-c="#2F6F62" onclick="pickC(this)"></div>
+      <div class="cdot" style="background:#E8A33D" data-c="#E8A33D" onclick="pickC(this)"></div>
+      <div class="cdot" style="background:#9333EA" data-c="#9333EA" onclick="pickC(this)"></div>
+      <div class="cdot" style="background:#EA580C" data-c="#EA580C" onclick="pickC(this)"></div>
+      <input type="color" id="ccolor" value="#1B2A4A" oninput="setCC(this.value)">
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <button class="tbtn" id="input-mode-btn" onclick="toggleInputMode()">✍️ <span id="input-mode-label">Pen mode</span></button>
+    </div>
+    <div class="tsep"></div>
+    <div class="zctrl">
+      <button class="zbtn" onclick="adjZ(-.25)">−</button>
+      <span id="zlbl">100%</span>
+      <button class="zbtn" onclick="adjZ(.25)">＋</button>
+    </div>
+  </div>
+
+  <div id="edbody">
+    <div id="thumbpanel"></div>
+    <div id="cvarea"></div>
+  </div>
+
+  <div id="pgnav">
+    <button class="pgb" id="pgprev" onclick="navPg(-1)">← Prev</button>
+    <span id="pginfo">Page 1 / 1</span>
+    <button class="pgb pgadd" onclick="addPg()">+ Page</button>
+    <button class="pgb" id="pgnext" onclick="navPg(1)">Next →</button>
+    <button class="pgb pgdel" onclick="delPg()">🗑 Delete page</button>
+  </div>
+
+  <div id="statusbar">
+    <span class="si">Course: <strong id="sb-co">—</strong></span>
+    <span class="si">Mode: <strong id="sb-md">Writing</strong></span>
+    <span class="si">Tool: <strong id="sb-tl">Pen</strong></span>
+    <span class="si" id="sb-xy">Pos: 0, 0</span>
+    <span class="si">Input: <strong id="status-input">Pen/Touch</strong></span>
+  </div>
+</div>
+
+<!-- New course modal -->
+<div class="moverlay" id="ncm">
+  <div class="modal">
+    <h2>New course</h2>
+    <div class="msub">Set up your digital exercise book</div>
+    <div class="fg2"><label class="fl2">Course name</label><input class="fi2" id="nc-name" placeholder="Pure Mathematics"></div>
+    <div style="display:flex;gap:12px;">
+      <div class="fg2" style="flex:1"><label class="fl2">Date created</label><input class="fi2" id="nc-date" type="date"></div>
+      <div class="fg2" style="flex:1"><label class="fl2">Time created</label><input class="fi2" id="nc-time" type="time"></div>
+    </div>
+    <div class="fg2"><label class="fl2">Level / Form</label><input class="fi2" id="nc-level" placeholder="Form 2 / Level 300"></div>
+    <div class="fg2"><label class="fl2">Default page type</label>
+      <select class="fi2" id="nc-mode">
+        <option value="writing">📝 Writing book (lined)</option>
+        <option value="graph">📈 Graph book</option>
+        <option value="drawing">🎨 Drawing book</option>
+      </select>
+    </div>
+    <div class="fg2"><label class="fl2">Icon</label><div class="emojirow" id="nc-emoji"></div></div>
+    <div class="mact">
+      <button class="btn-g" onclick="closeM('ncm')">Cancel</button>
+      <button class="btn-p" onclick="createCourse()">Create course</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="moverlay" id="cfm">
+  <div class="modal">
+    <h3 id="cf-t">Confirm</h3>
+    <div class="msub" id="cf-b"></div>
+    <div class="mact">
+      <button class="btn-g" onclick="closeM('cfm')">Cancel</button>
+      <button class="btn-d" id="cf-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- History modal -->
+<div class="moverlay" id="hm">
+  <div class="modal">
+    <h3>Recent courses</h3>
+    <div class="msub">Your recently opened notebooks</div>
+    <div id="hlist" style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;"></div>
+    <div class="mact"><button class="btn-g" onclick="closeM('hm')">Close</button></div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* =====================================================================
+   DEMO AUTH LAYER  (in-memory only — see notes in the previous message
+   about why this can't use localStorage inside a Claude.ai artifact.
+   In production this all lives behind a real API: bcrypt/argon2 for
+   hashing, Twilio/SendGrid for OTP delivery, Passport/Firebase for
+   Google OAuth.)
+===================================================================== */
+const DB = { users:{}, courses:{}, hist:[] }; // in-memory "database" for this session
+let pendingSignup = null;
+let pendingOtp = null;
+let otpReturnScreen = 'signup';
+let forgotContact = null;
+let SESS = null;
+
+async function sha256(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function showScreen(name){
+  ['signup','signin','forgot','otp','newpass'].forEach(s=>{
+    document.getElementById('screen-'+s).classList.toggle('hidden', s!==name);
+  });
+}
+function setError(id, msg){ document.getElementById(id).innerHTML = msg ? `<div class="error-msg">${msg}</div>` : ''; }
+
+async function handleSignup(){
+  const first = document.getElementById('su-first').value.trim();
+  const last = document.getElementById('su-last').value.trim();
+  const phone = document.getElementById('su-phone').value.trim();
+  const email = document.getElementById('su-email').value.trim().toLowerCase();
+  const pass = document.getElementById('su-pass').value;
+  const pass2 = document.getElementById('su-pass2').value;
+  setError('signup-error','');
+  if(!first||!last||!phone||!email||!pass||!pass2){setError('signup-error','Please fill in every field.');return;}
+  if(pass!==pass2){setError('signup-error','Passwords do not match.');return;}
+  if(pass.length<8){setError('signup-error','Password should be at least 8 characters.');return;}
+  if(DB.users[email]){setError('signup-error','An account with this email already exists.');return;}
+  const passHash = await sha256(pass);
+  pendingSignup = {first,last,phone,email,passHash};
+  sendOtp(email);
+  otpReturnScreen = 'signup';
+  document.getElementById('otp-sub').textContent = 'we sent a 6-digit code to '+email;
+  showScreen('otp');
+}
+
+function handleGoogleSignup(){
+  const email = 'google.user'+Math.floor(Math.random()*999)+'@gmail.com';
+  DB.users[email] = {first:'Google', last:'User', phone:'', passHash:null, verified:true};
+  toast('Signed up with Google as '+email+' (demo)');
+  logIn(email);
+}
+
+let currentOtp = null;
+function sendOtp(contact){
+  currentOtp = String(Math.floor(100000+Math.random()*900000));
+  pendingOtp = {contact, code: currentOtp};
+  toast('Demo OTP for '+contact+': '+currentOtp+' (a real deploy emails/texts this)');
+}
+function resendOtp(){ if(pendingOtp) sendOtp(pendingOtp.contact); }
+function otpNext(el){ if(el.value && el.nextElementSibling) el.nextElementSibling.focus(); }
+
+function findUserByContact(contact){
+  contact = contact.trim().toLowerCase();
+  if(DB.users[contact]) return contact;
+  for(const email in DB.users){ if((DB.users[email].phone||'').toLowerCase()===contact) return email; }
+  return null;
+}
+
+function handleOtpConfirm(){
+  const boxes = document.querySelectorAll('#screen-otp .otp-boxes input');
+  const code = Array.from(boxes).map(b=>b.value).join('');
+  setError('otp-error','');
+  if(code.length<6){setError('otp-error','Enter all 6 digits.');return;}
+  if(!pendingOtp || code!==pendingOtp.code){setError('otp-error','Incorrect code. Try again.');return;}
+
+  if(otpReturnScreen==='signup'){
+    DB.users[pendingSignup.email] = {first:pendingSignup.first,last:pendingSignup.last,phone:pendingSignup.phone,passHash:pendingSignup.passHash,verified:true};
+    pendingSignup=null;
+    boxes.forEach(b=>b.value='');
+    toast('Account verified — welcome!');
+    logIn(Object.keys(DB.users).slice(-1)[0]);
+  } else {
+    boxes.forEach(b=>b.value='');
+    showScreen('newpass');
+  }
+}
+
+function handleSignin(){
+  signinAsync();
+}
+async function signinAsync(){
+  const email = document.getElementById('si-email').value.trim().toLowerCase();
+  const pass = document.getElementById('si-pass').value;
+  setError('signin-error','');
+  const user = DB.users[email];
+  if(!user){setError('signin-error','No account found with that email.');return;}
+  const hash = await sha256(pass);
+  if(user.passHash!==null && hash!==user.passHash){setError('signin-error','Incorrect password.');return;}
+  logIn(email);
+}
+
+function handleForgot(){
+  const contact = document.getElementById('fp-contact').value.trim();
+  setError('forgot-error','');
+  if(!contact){setError('forgot-error','Enter your registered email or phone number.');return;}
+  const found = findUserByContact(contact);
+  if(!found){setError('forgot-error','No account matches that email or phone.');return;}
+  forgotContact = found;
+  otpReturnScreen='forgot';
+  document.getElementById('otp-sub').textContent = 'we sent a 6-digit code to confirm it\'s you';
+  sendOtp(contact);
+  showScreen('otp');
+}
+
+async function handleSetNewPassword(){
+  const p1 = document.getElementById('np-pass').value;
+  const p2 = document.getElementById('np-pass2').value;
+  setError('newpass-error','');
+  if(p1.length<8){setError('newpass-error','Password should be at least 8 characters.');return;}
+  if(p1!==p2){setError('newpass-error','Passwords do not match.');return;}
+  DB.users[forgotContact].passHash = await sha256(p1);
+  toast('Password updated — please sign in.');
+  showScreen('signin');
+}
+
+function logIn(email){
+  SESS = {email, first:DB.users[email].first, last:DB.users[email].last};
+  document.getElementById('screen-signin').classList.add('hidden');
+  document.getElementById('screen-signup').classList.add('hidden');
+  document.getElementById('screen-forgot').classList.add('hidden');
+  document.getElementById('screen-otp').classList.add('hidden');
+  document.getElementById('screen-newpass').classList.add('hidden');
+  loadDash();
+}
+function signOut(){
+  SESS=null;
+  document.getElementById('screen-dashboard').classList.remove('active');
+  document.getElementById('screen-editor').classList.remove('active');
+  showScreen('signin');
+}
+
+// seed a demo account so signin can be tried immediately
+sha256('demo1234').then(h=>{ DB.users['demo@marginalia.app']={first:'Demo',last:'User',phone:'000',passHash:h,verified:true}; });
+
+/* =====================================================================
+   TOAST
+===================================================================== */
+function toast(msg,type=''){
+  const t=document.createElement('div');
+  t.className='toast '+type;
+  t.textContent=msg;
+  document.getElementById('toasts').appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+function confirm2(title,body,cb){
+  document.getElementById('cf-t').textContent=title;
+  document.getElementById('cf-b').textContent=body;
+  openM('cfm');
+  document.getElementById('cf-ok').onclick=()=>{closeM('cfm');cb();};
+}
+function greetText(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening';}
+
+/* =====================================================================
+   DASHBOARD
+===================================================================== */
+function loadDash(){
+  document.getElementById('screen-editor').classList.remove('active');
+  document.getElementById('screen-dashboard').classList.add('active');
+  const ini=(SESS.first[0]+(SESS.last[0]||'')).toUpperCase();
+  document.getElementById('av').textContent=ini;
+  document.getElementById('uname').textContent=SESS.first+' '+SESS.last;
+  document.getElementById('greet').textContent=greetText()+', '+SESS.first+'!';
+  renderCourseGrid();
+}
+const COLORS=['#2F6F62','#E8A33D','#2563EB','#9333EA','#C0392B','#0891B2','#EA580C'];
+function renderCourseGrid(){
+  const names = Object.keys(DB.courses).filter(k=>DB.courses[k].owner===SESS.email);
+  const totalPages = names.reduce((s,k)=>s+(DB.courses[k].pages?.length||0),0);
+  document.getElementById('st-c').textContent = names.length;
+  document.getElementById('st-p').textContent = totalPages;
+  const g = document.getElementById('course-grid');
+  if(!names.length){ g.innerHTML = '<div class="empty"><div class="ei">📂</div><p>No courses yet — click "+ New Course" to get started!</p></div>'; return; }
+  g.innerHTML = names.map((name,i)=>{
+    const c = DB.courses[name];
+    return `<div class="ccard" onclick="openCourse('${name.replace(/'/g,"\\'")}')">
+      <div class="ccard-bar" style="background:${COLORS[i%COLORS.length]}"></div>
+      <button class="cdel" onclick="delCourse(event,'${name.replace(/'/g,"\\'")}')">✕</button>
+      <span class="cci">${c.icon}</span>
+      <div class="ccn">${name}</div>
+      <div class="ccl">${c.level||'—'}</div>
+      <div class="ccm">${c.pages.length} page${c.pages.length!==1?'s':''} · ${c.date}</div>
+    </div>`;
+  }).join('');
+}
+
+const EMOJIS=['📘','📗','📙','📕','📔','📓','🔬','⚗️','🔭','📐','✏️','🎨','💡','🌍','💻','📊','🧮','🧪'];
+let selEmoji='📘';
+function openNCModal(){
+  selEmoji='📘';
+  document.getElementById('nc-emoji').innerHTML = EMOJIS.map(e=>`<button class="eopt${e===selEmoji?' sel':''}" onclick="selE(this,'${e}')" type="button">${e}</button>`).join('');
+  const now=new Date();
+  document.getElementById('nc-date').value = now.toISOString().slice(0,10);
+  document.getElementById('nc-time').value = now.toTimeString().slice(0,5);
+  document.getElementById('nc-name').value='';
+  document.getElementById('nc-level').value='';
+  openM('ncm');
+}
+function selE(el,e){ selEmoji=e; document.querySelectorAll('#nc-emoji .eopt').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); }
+function createCourse(){
+  const name = document.getElementById('nc-name').value.trim();
+  const date = document.getElementById('nc-date').value;
+  const time = document.getElementById('nc-time').value;
+  const level = document.getElementById('nc-level').value.trim();
+  const mode = document.getElementById('nc-mode').value;
+  if(!name){toast('Give the course a name first.','err');return;}
+  if(DB.courses[name]){toast('A course with that name already exists.','err');return;}
+  DB.courses[name] = {owner:SESS.email, icon:selEmoji, level, date, time, defaultMode:mode, pages:[{img:null,mode}]};
+  closeM('ncm');
+  toast(selEmoji+' "'+name+'" created!');
+  renderCourseGrid();
+  openCourse(name);
+}
+function delCourse(ev,name){
+  ev.stopPropagation();
+  confirm2('Delete "'+name+'"?','All pages in this course will be permanently deleted.',()=>{
+    delete DB.courses[name];
+    toast('Deleted "'+name+'"');
+    renderCourseGrid();
+  });
+}
+
+/* =====================================================================
+   EDITOR STATE
+===================================================================== */
+let E = {
+  course:null, pgIdx:0, tool:'pen', mode:'writing',
+  color:'#1B2A4A', sz:3, zoom:1, opac:.35,
+  ff:'Kalam', fs:18, bold:false, italic:false, under:false, align:'center', ls:1.2,
+  drawing:false, lx:0, ly:0, shapeStart:null,
+  thumbsOn:true, inputMode:'pen', lastPenTime:0,
+};
+let pages=[]; // {wrapper,cv,ctx,thumbCv,thumbCtx,undoS,redoS,mode}
+let activeTa=null;
+const PW=760, PH=1000;
+
+function goHome(){ /* no-op placeholder for File>Home ribbon item name clash */ }
+
+function openCourse(name){
+  E.course=name; E.pgIdx=0; E.mode = DB.courses[name].defaultMode;
+  DB.hist = [name, ...DB.hist.filter(h=>h!==name)].slice(0,12);
+  document.getElementById('screen-dashboard').classList.remove('active');
+  document.getElementById('screen-editor').classList.add('active');
+  document.getElementById('ed-coname').textContent = DB.courses[name].icon+' '+name;
+  document.getElementById('sb-co').textContent = name;
+  initEditor();
+}
+function closeCourse(){ saveAll(); pages=[]; document.getElementById('cvarea').innerHTML=''; document.getElementById('thumbpanel').innerHTML=''; E.course=null; loadDash(); }
+
+function dprScale(){ return window.devicePixelRatio||1; }
+
+function initEditor(){
+  const area=document.getElementById('cvarea');
+  area.innerHTML=''; document.getElementById('thumbpanel').innerHTML=''; pages=[];
+  const co = DB.courses[E.course];
+  let pds = co.pages.length ? co.pages : [{img:null,mode:E.mode}];
+  pds.forEach((pd,i)=>addPageDOM(pd,i));
+  E.pgIdx=0;
+  syncModeUI(); syncToolUI(); updatePgNav(); syncHl();
+  setTimeout(()=>scrollToPg(0),60);
+}
+
+function addPageDOM(pd,idx){
+  const area=document.getElementById('cvarea');
+  const d=dprScale();
+  const W=PW*E.zoom, H=PH*E.zoom;
+
+  const wrap=document.createElement('div');
+  wrap.className='pgwrap'; wrap.id='pw'+idx;
+  wrap.style.width=W+'px'; wrap.style.height=H+'px';
+
+  const spiral=document.createElement('div'); spiral.className='spiral';
+  const cv=document.createElement('canvas');
+  cv.width=Math.round(W*d); cv.height=Math.round(H*d);
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  const ctx=cv.getContext('2d'); ctx.scale(d,d);
+
+  const lbl=document.createElement('div'); lbl.className='pglbl'; lbl.textContent='Page '+(idx+1);
+
+  wrap.appendChild(spiral); wrap.appendChild(cv); wrap.appendChild(lbl);
+  area.appendChild(wrap);
+
+  const tw=document.createElement('div');
+  tw.className='thi'+(idx===0?' on':''); tw.onclick=()=>jumpPg(idx);
+  const tcv=document.createElement('canvas'); tcv.width=90; tcv.height=118;
+  const tnum=document.createElement('div'); tnum.className='thnum'; tnum.textContent=idx+1;
+  tw.appendChild(tcv); tw.appendChild(tnum);
+  document.getElementById('thumbpanel').appendChild(tw);
+
+  const pg={wrapper:wrap, cv, ctx, thumbCv:tcv, thumbCtx:tcv.getContext('2d'), undoS:[], redoS:[], mode:pd.mode||E.mode};
+  pages.push(pg);
+
+  drawBg(idx);
+  if(pd.img){ const img=new Image(); img.onload=()=>{ ctx.drawImage(img,0,0,W,H); updateThumb(idx); }; img.src=pd.img; }
+  else updateThumb(idx);
+
+  attachPointerHandlers(wrap, cv, idx);
+}
+
+function drawBg(idx){
+  const pg=pages[idx]; const ctx=pg.ctx;
+  const W=PW*E.zoom, H=PH*E.zoom, m=pg.mode;
+  ctx.fillStyle='#FAF6EC'; ctx.fillRect(0,0,W,H);
+  if(m==='writing'){
+    ctx.strokeStyle='#B9CEE2'; ctx.lineWidth=1;
+    for(let y=48*E.zoom;y<H;y+=28*E.zoom){ ctx.beginPath();ctx.moveTo(16,y);ctx.lineTo(W-16,y);ctx.stroke(); }
+    ctx.strokeStyle='#e6a9a2'; ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(56*E.zoom,16);ctx.lineTo(56*E.zoom,H-16);ctx.stroke();
+  } else if(m==='graph'){
+    const sq=20*E.zoom;
+    ctx.strokeStyle='#cfe0ea'; ctx.lineWidth=1;
+    for(let x=16;x<W;x+=sq){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
+    for(let y=16;y<H;y+=sq){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
+    ctx.strokeStyle='#9fc2d6';
+    for(let x=16;x<W;x+=sq*5){ ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
+    for(let y=16;y<H;y+=sq*5){ ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
+  } else {
+    ctx.fillStyle='#ded6c0';
+    for(let x=16;x<W;x+=24*E.zoom){ for(let y=16;y<H;y+=24*E.zoom){ ctx.beginPath();ctx.arc(x,y,1.1,0,Math.PI*2);ctx.fill(); } }
+  }
+}
+
+/* ---- pointer handling: pen pressure + palm rejection + all tools ---- */
+function attachPointerHandlers(wrap, cv, idx){
+  wrap.addEventListener('pointerdown', e=>{
+    if(E.inputMode==='pen' && e.pointerType==='touch' && Date.now()-E.lastPenTime<800) return;
+    if(e.pointerType==='pen') E.lastPenTime=Date.now();
+    E.pgIdx=idx; syncHl();
+    const {x,y}=toCoords(cv,e);
+    if(E.tool==='text'){ startText(x,y,idx); return; }
+    if(['line','rect','circle','arrow'].includes(E.tool)){ startShape(x,y,idx); return; }
+    pushU(idx);
+    E.drawing=true; E.lx=x; E.ly=y;
+    strokeSeg(idx,x,y,x,y,e.pressure||0.5);
+  });
+  wrap.addEventListener('pointermove', e=>{
+    const {x,y}=toCoords(cv,e);
+    document.getElementById('sb-xy').textContent='Pos: '+Math.round(x)+', '+Math.round(y);
+    if(!E.drawing) return;
+    if(E.inputMode==='pen' && e.pointerType==='touch' && Date.now()-E.lastPenTime<800) return;
+    if(['line','rect','circle','arrow'].includes(E.tool)){ updateShape(x,y,idx); return; }
+    strokeSeg(idx,E.lx,E.ly,x,y,e.pressure||0.5);
+    E.lx=x; E.ly=y;
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(evt=>{
+    wrap.addEventListener(evt, e=>{
+      if(!E.drawing) return;
+      if(['line','rect','circle','arrow'].includes(E.tool)){ const {x,y}=toCoords(cv,e); finalShape(x,y,idx); }
+      E.drawing=false;
+      savePg(idx); updateThumb(idx);
+    });
+  });
+}
+function toCoords(cv,e){
+  const r=cv.getBoundingClientRect();
+  const sx=cv.width/(r.width*dprScale()), sy=cv.height/(r.height*dprScale());
+  return {x:(e.clientX-r.left)*sx, y:(e.clientY-r.top)*sy};
+}
+
+function strokeSeg(idx,x1,y1,x2,y2,pressure){
+  const ctx=pages[idx].ctx;
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  if(E.tool==='eraser'){
+    ctx.globalCompositeOperation='destination-out'; ctx.globalAlpha=1; ctx.shadowBlur=0;
+    ctx.lineWidth=E.sz*5;
+  } else {
+    ctx.globalCompositeOperation='source-over'; ctx.strokeStyle=E.color;
+    if(E.tool==='hl'){ ctx.lineWidth=E.sz*6; ctx.globalAlpha=E.opac; ctx.lineCap='square'; ctx.shadowBlur=0; }
+    else if(E.tool==='brush'){ ctx.lineWidth=E.sz*2.5; ctx.globalAlpha=.5; ctx.shadowBlur=E.sz*1.3; ctx.shadowColor=E.color; }
+    else if(E.tool==='fountain'){
+      const spd=Math.hypot(x2-x1,y2-y1);
+      ctx.lineWidth=Math.max(.6,E.sz-spd*.06); ctx.globalAlpha=Math.min(1,.6+.4/Math.max(1,spd*.1)); ctx.shadowBlur=1; ctx.shadowColor=E.color;
+    }
+    else if(E.tool==='ball'){ ctx.lineWidth=E.sz*.75; ctx.globalAlpha=.9; ctx.shadowBlur=0; }
+    else { ctx.lineWidth=E.sz*(0.6+pressure); ctx.globalAlpha=1; ctx.shadowBlur=0; } // pen: pressure-sensitive
+  }
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; ctx.shadowBlur=0;
+}
+
+/* ---- shape tools ---- */
+function startShape(x,y,idx){
+  pushU(idx);
+  const snap=pages[idx].ctx.getImageData(0,0,pages[idx].cv.width,pages[idx].cv.height);
+  E.shapeStart={x,y,snap}; E.drawing=true;
+}
+function updateShape(x,y,idx){
+  if(!E.drawing||!E.shapeStart) return;
+  const pg=pages[idx], ctx=pg.ctx;
+  ctx.putImageData(E.shapeStart.snap,0,0);
+  ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over'; ctx.shadowBlur=0;
+  ctx.strokeStyle=E.color; ctx.lineWidth=E.sz; ctx.lineCap='round';
+  const {x:sx,y:sy}=E.shapeStart;
+  if(E.tool==='line'){ ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(x,y);ctx.stroke(); }
+  else if(E.tool==='rect'){ ctx.beginPath();ctx.strokeRect(sx,sy,x-sx,y-sy); }
+  else if(E.tool==='circle'){ const rx=Math.abs(x-sx)/2, ry=Math.abs(y-sy)/2; ctx.beginPath();ctx.ellipse((sx+x)/2,(sy+y)/2,rx,ry,0,0,Math.PI*2);ctx.stroke(); }
+  else if(E.tool==='arrow'){ drawArrow(ctx,sx,sy,x,y); }
+}
+function finalShape(x,y,idx){ updateShape(x,y,idx); E.shapeStart=null; }
+function drawArrow(ctx,x1,y1,x2,y2){
+  const a=Math.atan2(y2-y1,x2-x1), h=14;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a-Math.PI/7),y2-h*Math.sin(a-Math.PI/7));
+  ctx.moveTo(x2,y2);ctx.lineTo(x2-h*Math.cos(a+Math.PI/7),y2-h*Math.sin(a+Math.PI/7));
+  ctx.stroke();
+}
+
+/* ---- text tool ---- */
+function startText(x,y,idx){
+  if(activeTa) commitText();
+  const rect=pages[idx].cv.getBoundingClientRect();
+  const ax=rect.left + x*(rect.width/pages[idx].cv.width*dprScale());
+  const ay=rect.top + y*(rect.height/pages[idx].cv.height*dprScale());
+  const ta=document.createElement('textarea');
+  ta.style.cssText=`position:fixed;left:${ax}px;top:${ay}px;min-width:140px;min-height:32px;padding:5px 8px;font-size:${E.fs}px;font-family:${E.ff};font-weight:${E.bold?'bold':'normal'};font-style:${E.italic?'italic':'normal'};color:${E.color};background:rgba(255,255,255,.94);border:1.5px dashed var(--accent-teal);border-radius:4px;outline:none;resize:none;overflow:hidden;z-index:500;line-height:${E.ls};text-align:${E.align};box-shadow:0 4px 14px rgba(0,0,0,.2);`;
+  document.body.appendChild(ta); ta.focus();
+  activeTa={el:ta,x,y,idx};
+  ta.addEventListener('input',()=>{ ta.style.height='auto'; ta.style.height=ta.scrollHeight+'px'; });
+  ta.addEventListener('keydown',ev=>{ if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();commitText();} if(ev.key==='Escape'){ta.remove();activeTa=null;} });
+  ta.addEventListener('blur',()=>setTimeout(commitText,100));
+}
+function commitText(){
+  if(!activeTa) return;
+  const {el,x,y,idx}=activeTa;
+  const txt=el.value;
+  if(txt.trim()){
+    pushU(idx);
+    const ctx=pages[idx].ctx;
+    let fs=''; if(E.italic)fs+='italic '; if(E.bold)fs+='bold ';
+    fs+=E.fs+'px '+E.ff;
+    ctx.font=fs; ctx.fillStyle=E.color; ctx.textBaseline='top'; ctx.globalAlpha=1; ctx.shadowBlur=0;
+    const lh=E.fs*E.ls;
+    txt.split('\n').forEach((line,i)=>{
+      const ly=y+i*lh;
+      let lx=x;
+      const w=ctx.measureText(line).width;
+      if(E.align==='center') lx=x-w/2; else if(E.align==='right') lx=x-w;
+      ctx.fillText(line,lx,ly);
+      if(E.under) ctx.fillRect(lx,ly+E.fs+1,w,1.5);
+    });
+    savePg(idx); updateThumb(idx);
+  }
+  el.remove(); activeTa=null;
+}
+
+/* ---- undo/redo ---- */
+function pushU(idx){ const pg=pages[idx]; pg.undoS.push(pg.ctx.getImageData(0,0,pg.cv.width,pg.cv.height)); if(pg.undoS.length>40)pg.undoS.shift(); pg.redoS=[]; }
+function undoA(){ const pg=pages[E.pgIdx]; if(!pg.undoS.length){toast('Nothing to undo','inf');return;} pg.redoS.push(pg.ctx.getImageData(0,0,pg.cv.width,pg.cv.height)); pg.ctx.putImageData(pg.undoS.pop(),0,0); savePg(E.pgIdx); updateThumb(E.pgIdx); }
+function redoA(){ const pg=pages[E.pgIdx]; if(!pg.redoS.length){toast('Nothing to redo','inf');return;} pg.undoS.push(pg.ctx.getImageData(0,0,pg.cv.width,pg.cv.height)); pg.ctx.putImageData(pg.redoS.pop(),0,0); savePg(E.pgIdx); updateThumb(E.pgIdx); }
+function clearPage(){ drawBg(E.pgIdx); pushU(E.pgIdx); savePg(E.pgIdx); updateThumb(E.pgIdx); }
+
+/* ---- save / thumbnails ---- */
+function savePg(idx){
+  if(!E.course) return;
+  const pg=pages[idx]; const co=DB.courses[E.course];
+  if(!co.pages[idx]) co.pages[idx]={img:null,mode:pg.mode};
+  co.pages[idx].img = pg.cv.toDataURL('image/png');
+  co.pages[idx].mode = pg.mode;
+}
+function saveAll(){ pages.forEach((_,i)=>savePg(i)); toast('Notebook saved.'); }
+function updateThumb(idx){
+  const pg=pages[idx]; if(!pg) return;
+  const t=pg.thumbCv; pg.thumbCtx.clearRect(0,0,t.width,t.height);
+  pg.thumbCtx.drawImage(pg.cv,0,0,t.width,t.height);
+}
+
+/* ---- pages ---- */
+function newPage(){ addPg(); }
+function addPg(){
+  saveAll();
+  const co=DB.courses[E.course];
+  const pd={img:null,mode:E.mode};
+  co.pages.push(pd);
+  const idx=pages.length;
+  addPageDOM(pd,idx);
+  E.pgIdx=idx; syncHl(); updatePgNav(); scrollToPg(idx);
+  toast('Page '+(idx+1)+' added.');
+}
+function delPg(){
+  if(pages.length<=1){ toast('Cannot delete the only page.','err'); return; }
+  confirm2('Delete page '+(E.pgIdx+1)+'?','This page and its content will be removed.',()=>{
+    DB.courses[E.course].pages.splice(E.pgIdx,1);
+    const ni=Math.max(0,E.pgIdx-1);
+    initEditor(); E.pgIdx=ni; syncHl(); scrollToPg(ni);
+    toast('Page deleted.');
+  });
+}
+function navPg(d){ const n=E.pgIdx+d; if(n<0||n>=pages.length) return; jumpPg(n); }
+function jumpPg(idx){ E.pgIdx=idx; syncHl(); scrollToPg(idx); }
+function scrollToPg(idx){ pages[idx]?.wrapper.scrollIntoView({behavior:'smooth',block:'center'}); }
+function syncHl(){
+  pages.forEach((pg,i)=>pg.wrapper.classList.toggle('active-pg', i===E.pgIdx));
+  document.querySelectorAll('.thi').forEach((el,i)=>el.classList.toggle('on', i===E.pgIdx));
+  updatePgNav();
+}
+function updatePgNav(){
+  document.getElementById('pginfo').textContent='Page '+(E.pgIdx+1)+' / '+pages.length;
+  document.getElementById('pgprev').disabled = E.pgIdx===0;
+  document.getElementById('pgnext').disabled = E.pgIdx>=pages.length-1;
+}
+
+/* ---- page mode / tool / color / size / zoom ---- */
+function setPageMode(mode){
+  saveAll();
+  E.mode=mode;
+  const pg=pages[E.pgIdx];
+  if(pg){
+    pg.mode=mode;
+    const saved = DB.courses[E.course].pages[E.pgIdx]?.img;
+    drawBg(E.pgIdx);
+    if(saved){ const img=new Image(); img.onload=()=>{ pg.ctx.drawImage(img,0,0,PW*E.zoom,PH*E.zoom); updateThumb(E.pgIdx); }; img.src=saved; }
+    else updateThumb(E.pgIdx);
+    DB.courses[E.course].pages[E.pgIdx].mode=mode;
+  }
+  syncModeUI();
+  document.getElementById('sb-md').textContent = mode.charAt(0).toUpperCase()+mode.slice(1);
+}
+function syncModeUI(){ ['writing','graph','drawing'].forEach(m=>document.getElementById('mode-'+m).classList.toggle('on', m===E.mode)); }
+
+function setTool(t){
+  if(activeTa) commitText();
+  E.tool=t; syncToolUI();
+  pages.forEach(pg=>{ pg.wrapper.style.cursor = t==='text' ? 'text' : t==='eraser' ? 'cell' : 'crosshair'; });
+  document.getElementById('opacsld').style.display = t==='hl' ? 'inline-block' : 'none';
+  const names={pen:'Pen',ball:'Ballpoint',fountain:'Fountain Pen',brush:'Brush',hl:'Marker',text:'Text',line:'Line',rect:'Rectangle',circle:'Circle',arrow:'Arrow',eraser:'Eraser'};
+  document.getElementById('sb-tl').textContent = names[t]||t;
+}
+function syncToolUI(){ ['pen','ball','fountain','brush','hl','text','line','rect','circle','arrow','eraser'].forEach(t=>{ const el=document.getElementById('tool-'+t); if(el) el.classList.toggle('on', t===E.tool); }); }
+function pickC(el){ E.color=el.dataset.c; document.querySelectorAll('.cdot').forEach(d=>d.classList.remove('on')); el.classList.add('on'); document.getElementById('ccolor').value=E.color; }
+function setCC(v){ E.color=v; document.querySelectorAll('.cdot').forEach(d=>d.classList.remove('on')); }
+function setSz(v){ E.sz=parseInt(v); document.getElementById('szlbl').textContent=v+'px'; }
+function setOpac(v){ E.opac=parseInt(v)/100; }
+function toggleInputMode(){
+  E.inputMode = E.inputMode==='pen' ? 'keyboard' : 'pen';
+  document.getElementById('input-mode-label').textContent = E.inputMode==='pen' ? 'Pen mode' : 'Keyboard mode';
+  document.getElementById('status-input').textContent = E.inputMode==='pen' ? 'Pen/Touch' : 'Keyboard/Mouse';
+}
+function setZoom(z){ saveAll(); E.zoom=Math.max(.5,Math.min(2,z)); document.getElementById('zlbl').textContent=Math.round(E.zoom*100)+'%'; initEditor(); }
+function adjZ(d){ setZoom(E.zoom+d); }
+
+/* ---- ribbon / menus / font & paragraph ---- */
+function toggleRibbon(){ document.getElementById('ribbon').classList.toggle('on'); }
+function fontProp(){ E.ff=document.getElementById('rb-ff').value; E.fs=parseInt(document.getElementById('rb-fs').value); E.ls=parseFloat(document.getElementById('rb-ls').value); }
+function fontStyle(s){
+  if(s==='bold'){ E.bold=!E.bold; document.getElementById('rb-b').classList.toggle('on',E.bold); }
+  if(s==='italic'){ E.italic=!E.italic; document.getElementById('rb-i').classList.toggle('on',E.italic); }
+  if(s==='under'){ E.under=!E.under; document.getElementById('rb-u').classList.toggle('on',E.under); }
+}
+function setAlign(a){ E.align=a; ['al','ac','ar'].forEach(id=>document.getElementById('rb-'+id).classList.remove('on')); document.getElementById('rb-a'+a[0]).classList.add('on'); }
+function toggleMenu(id){
+  const it=document.getElementById(id); const was=it.classList.contains('open');
+  document.querySelectorAll('.mitem.open').forEach(m=>m.classList.remove('open'));
+  if(!was) it.classList.add('open');
+}
+document.addEventListener('click', e=>{ if(!e.target.closest('.mitem')) document.querySelectorAll('.mitem.open').forEach(m=>m.classList.remove('open')); });
+function toggleThumbs(){ E.thumbsOn=!E.thumbsOn; document.getElementById('thumbpanel').classList.toggle('closed', !E.thumbsOn); }
+function clip(a){
+  pages[E.pgIdx]?.cv.toBlob(blob=>{
+    if(navigator.clipboard && window.ClipboardItem){ navigator.clipboard.write([new ClipboardItem({'image/png':blob})]); toast('Page '+(a==='cut'?'cut':'copied')+' to clipboard.'); }
+    else toast('Clipboard API not available in this browser.','inf');
+  });
+}
+
+/* ---- file menu actions ---- */
+function mdo(act){
+  document.querySelectorAll('.mitem.open').forEach(m=>m.classList.remove('open'));
+  switch(act){
+    case'dash': closeCourse(); break;
+    case'newpage': newPage(); break;
+    case'openh': openM('hm'); renderHist(); break;
+    case'save': saveAll(); break;
+    case'savepdf': exportPDF(); break;
+    case'savejpg': exportJPG(); break;
+    case'savejson': exportJSON(); break;
+    case'hist': openM('hm'); renderHist(); break;
+    case'print': saveAll(); window.print(); break;
+    case'export': exportJSON(); break;
+    case'close': closeCourse(); break;
+  }
+}
+function renderHist(){
+  const list=document.getElementById('hlist');
+  const rk=DB.hist.filter(k=>DB.courses[k]);
+  if(!rk.length){ list.innerHTML='<p style="color:var(--t3);text-align:center;padding:16px">No history yet.</p>'; return; }
+  list.innerHTML = rk.map(k=>{
+    const c=DB.courses[k];
+    return `<div style="padding:11px;background:var(--paper-dark);border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:12px" onclick="closeM('hm');openCourse('${k.replace(/'/g,"\\'")}')">
+      <span style="font-size:22px">${c.icon}</span>
+      <div><div style="font-weight:700;font-size:13px">${k}</div><div style="font-size:11px;color:var(--t3)">${c.level||''} · ${c.date}</div></div>
+    </div>`;
+  }).join('');
+}
+
+/* ---- export ---- */
+function exportPDF(){
+  saveAll(); toast('Generating PDF…','inf');
+  try{
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:'portrait',unit:'pt',format:'a4'});
+    const pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight();
+    pages.forEach((pg,i)=>{
+      if(i>0) pdf.addPage();
+      pdf.addImage(pg.cv.toDataURL('image/jpeg',.92),'JPEG',0,0,pw,ph);
+      pdf.setFontSize(8); pdf.setTextColor(150);
+      pdf.text(E.course+' — Page '+(i+1)+' of '+pages.length, pw/2, ph-8, {align:'center'});
+    });
+    pdf.save(E.course.replace(/\s+/g,'-')+'-notes.pdf');
+    toast('PDF exported!');
+  }catch(err){ console.error(err); toast('PDF export failed.','err'); }
+}
+function exportJPG(){
+  saveAll();
+  const cv=pages[E.pgIdx].cv;
+  const a=document.createElement('a');
+  a.href=cv.toDataURL('image/jpeg',.95);
+  a.download=E.course.replace(/\s+/g,'-')+'-page'+(E.pgIdx+1)+'.jpg';
+  a.click();
+  toast('JPG downloaded!');
+}
+function exportJSON(){
+  saveAll();
+  const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(), course:E.course, data:DB.courses[E.course]})],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=E.course.replace(/\s+/g,'-')+'-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Backup exported!');
+}
+function printPage(){ saveAll(); window.print(); }
+
+/* ---- keyboard shortcuts ---- */
+document.addEventListener('keydown', e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select') return;
+  if(activeTa) return;
+  const ctrl=e.ctrlKey||e.metaKey;
+  const edActive = document.getElementById('screen-editor').classList.contains('active');
+  if(ctrl){
+    if(e.key==='s'){ e.preventDefault(); if(edActive) saveAll(); return; }
+    if(e.key==='z'){ e.preventDefault(); if(edActive){ e.shiftKey ? redoA() : undoA(); } return; }
+    if(e.key==='y'){ e.preventDefault(); if(edActive) redoA(); return; }
+    if(e.key==='p' && edActive){ e.preventDefault(); printPage(); return; }
+    if(e.key==='ArrowRight' && edActive){ e.preventDefault(); navPg(1); return; }
+    if(e.key==='ArrowLeft' && edActive){ e.preventDefault(); navPg(-1); return; }
+    if((e.key==='+'||e.key==='=') && edActive){ e.preventDefault(); adjZ(.25); return; }
+    if(e.key==='-' && edActive){ e.preventDefault(); adjZ(-.25); return; }
+  } else if(edActive){
+    switch(e.key){
+      case'p':case'P': setTool('pen'); break;
+      case'b':case'B': setTool('ball'); break;
+      case'f':case'F': setTool('fountain'); break;
+      case'h':case'H': setTool('hl'); break;
+      case'e':case'E': setTool('eraser'); break;
+      case't':case'T': setTool('text'); break;
+      case'l':case'L': setTool('line'); break;
+    }
+  }
+});
+</script>
+</body>
+</html>

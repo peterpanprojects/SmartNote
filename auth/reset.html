@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reset Password — Marginalia</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<!-- Full-page loading overlay -->
+<div class="auth-loading" id="auth-loading">
+  <div class="spinner"></div>
+</div>
+
+<div class="auth-wrap" id="screen-newpass">
+  <div class="auth-card">
+    <div class="brand"><span class="dot"></span>Set new password</div>
+    <div class="tagline">identity confirmed — choose a new password</div>
+    <div id="newpass-error"></div>
+    <div class="field"><label>New password</label><input id="np-pass" type="password" placeholder="••••••••"></div>
+    <div class="field"><label>Confirm new password</label><input id="np-pass2" type="password" placeholder="••••••••"></div>
+    <button class="btn-primary" onclick="handleSetNewPassword()">Save new password</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+  import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../js/config.js';
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  function toast(msg, type = '') {
+    const t = document.createElement('div');
+    t.className = 'toast ' + type; t.textContent = msg;
+    document.getElementById('toasts').appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+  }
+  function setError(id, msg) {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = msg ? `<div class="error-msg">${msg}</div>` : '';
+  }
+
+  // Handle the recovery token in the URL (Supabase sets the session automatically)
+  db.auth.onAuthStateChange((event, session) => {
+    document.getElementById('auth-loading').classList.add('hidden');
+    if (event === 'PASSWORD_RECOVERY') {
+      // User arrived via the reset link — show the form
+    } else if (!session) {
+      toast('Invalid or expired link. Redirecting…', 'err');
+      setTimeout(() => window.location.href = '/', 2500);
+    }
+  });
+
+  window.handleSetNewPassword = async function() {
+    const p1 = document.getElementById('np-pass').value;
+    const p2 = document.getElementById('np-pass2').value;
+    setError('newpass-error', '');
+    if (p1.length < 8) { setError('newpass-error', 'Password must be at least 8 characters.'); return; }
+    if (p1 !== p2)     { setError('newpass-error', 'Passwords do not match.'); return; }
+
+    document.getElementById('auth-loading').classList.remove('hidden');
+    const { error } = await db.auth.updateUser({ password: p1 });
+    document.getElementById('auth-loading').classList.add('hidden');
+
+    if (error) { setError('newpass-error', error.message); return; }
+    toast('Password updated! Redirecting to sign-in…');
+    setTimeout(() => window.location.href = '/', 2000);
+  };
+</script>
+</body>
+</html>
