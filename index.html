@@ -334,6 +334,7 @@
     <div class="tsep"></div>
     <div class="tgrp">
       <button class="tbtn" id="input-mode-btn" onclick="toggleInputMode()">✍️ <span id="input-mode-label">Pen mode</span></button>
+      <button class="tbtn" id="palm-reject-btn" onclick="togglePalmReject()">🖐️ Palm Reject: Off</button>
     </div>
     <div class="tsep"></div>
     <div class="zctrl">
@@ -375,7 +376,22 @@
       <div class="fg2" style="flex:1"><label class="fl2">Date created</label><input class="fi2" id="nc-date" type="date"></div>
       <div class="fg2" style="flex:1"><label class="fl2">Time created</label><input class="fi2" id="nc-time" type="time"></div>
     </div>
-    <div class="fg2"><label class="fl2">Level / Form</label><input class="fi2" id="nc-level" placeholder="Form 2 / Level 300"></div>
+    <div class="fg2"><label class="fl2">Level / Form</label>
+      <select class="fi2" id="nc-level">
+        <option value="" disabled selected>Select level/form</option>
+        <option value="Primary School">Primary School</option>
+        <option value="Junior High School">Junior High School</option>
+        <option value="Senior High / Form 1">Senior High / Form 1</option>
+        <option value="Senior High / Form 2">Senior High / Form 2</option>
+        <option value="Senior High / Form 3">Senior High / Form 3</option>
+        <option value="Undergraduate / Level 100">Undergraduate / Level 100</option>
+        <option value="Undergraduate / Level 200">Undergraduate / Level 200</option>
+        <option value="Undergraduate / Level 300">Undergraduate / Level 300</option>
+        <option value="Undergraduate / Level 400">Undergraduate / Level 400</option>
+        <option value="Postgraduate">Postgraduate</option>
+        <option value="Professional / Other">Professional / Other</option>
+      </select>
+    </div>
     <div class="fg2"><label class="fl2">Default page type</label>
       <select class="fi2" id="nc-mode">
         <option value="writing">📝 Writing book (lined)</option>

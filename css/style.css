@@ -28,6 +28,7 @@
 }
 *{box-sizing:border-box;}
 html,body{margin:0;height:100%;font-family:'Inter',sans-serif;color:var(--ink);background:var(--paper-dark);}
+img{max-width:100%;height:auto;display:block;}
 .hidden{display:none !important;}
 button{font-family:'Inter',sans-serif;cursor:pointer;}
 input,select,textarea{font-family:'Inter',sans-serif;}
@@ -62,24 +63,27 @@ input,select,textarea{font-family:'Inter',sans-serif;}
 .field label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--graphite);margin-bottom:5px;}
 .field input,.field select{
   width:100%;padding:10px 12px;border:1px solid #d8d0bc;border-radius:3px;background:#fff;
-  font-size:14px;color:var(--ink);
+  font-size:16px;color:var(--ink);
 }
 .field input:focus,.field select:focus{outline:2px solid var(--accent-teal);outline-offset:1px;border-color:var(--accent-teal);}
-.row2{display:flex;gap:12px;}
+.row2{display:flex;flex-direction:column;gap:12px;}
 .row2 .field{flex:1;}
+@media (min-width: 480px) {
+  .row2 { flex-direction: row; }
+}
 .btn-primary{
   width:100%;padding:12px;background:var(--ink);color:var(--paper);border:none;border-radius:3px;
-  font-size:14px;font-weight:600;margin-top:8px;transition:background .15s;
+  font-size:16px;font-weight:600;margin-top:8px;transition:background .15s;
 }
 .btn-primary:hover{background:var(--accent-teal);}
 .btn-google{
   width:100%;padding:11px;background:#fff;border:1px solid #d8d0bc;border-radius:3px;
-  font-size:14px;font-weight:600;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:16px;font-weight:600;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;
 }
 .btn-google:hover{border-color:var(--accent-teal);}
 .divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:#a89f8a;font-size:12px;}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:#e2dac6;}
-.switch-link{text-align:center;font-size:13px;margin-top:18px;color:var(--graphite);}
+.switch-link{text-align:center;font-size:16px;margin-top:18px;color:var(--graphite);}
 .switch-link a{color:var(--accent-teal);font-weight:600;text-decoration:none;cursor:pointer;}
 .error-msg{background:#fbeae7;color:var(--margin-red);font-size:12px;padding:8px 10px;border-radius:3px;margin-bottom:12px;border:1px solid #f0c3bb;}
 .info-msg{background:#eaf2ef;color:var(--accent-teal);font-size:12px;padding:8px 10px;border-radius:3px;margin-bottom:12px;border:1px solid #c9e0d8;}
@@ -319,7 +323,7 @@ input,select,textarea{font-family:'Inter',sans-serif;}
 .landing-nav-actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 24px;
 }
 
 .btn-text-link {

@@ -13,6 +13,7 @@ export let E = {
   ff: 'Kalam', fs: 18, bold: false, italic: false, under: false, align: 'center', ls: 1.2,
   drawing: false, lx: 0, ly: 0, shapeStart: null,
   thumbsOn: true, inputMode: 'pen', lastPenTime: 0,
+  palmReject: false,
 };
 
 let pages    = []; // {wrapper,cv,ctx,thumbCv,thumbCtx,undoS,redoS,mode,pageId,storagePath}
@@ -181,6 +182,7 @@ function drawBg(idx) {
 // ── Pointer handlers ─────────────────────────────────────────
 function attachPointerHandlers(wrap, cv, idx) {
   wrap.addEventListener('pointerdown', e => {
+    if (E.palmReject && e.pointerType !== 'pen') return;
     if (E.inputMode === 'pen' && e.pointerType === 'touch' && Date.now() - E.lastPenTime < 800) return;
     if (e.pointerType === 'pen') E.lastPenTime = Date.now();
     E.pgIdx = idx; syncHl();
@@ -192,6 +194,7 @@ function attachPointerHandlers(wrap, cv, idx) {
     strokeSeg(idx, x, y, x, y, e.pressure || 0.5);
   });
   wrap.addEventListener('pointermove', e => {
+    if (E.palmReject && e.pointerType !== 'pen') return;
     const { x, y } = toCoords(cv, e);
     document.getElementById('sb-xy').textContent = 'Pos: ' + Math.round(x) + ', ' + Math.round(y);
     if (!E.drawing) return;
@@ -202,6 +205,7 @@ function attachPointerHandlers(wrap, cv, idx) {
   });
   ['pointerup','pointerleave','pointercancel'].forEach(evt => {
     wrap.addEventListener(evt, e => {
+      if (E.palmReject && e.pointerType !== 'pen') return;
       if (!E.drawing) return;
       if (['line','rect','circle','arrow'].includes(E.tool)) {
         const { x, y } = toCoords(cv, e); finalShape(x, y, idx);
@@ -568,3 +572,13 @@ export function mdo(act) {
 
 // Expose getPages for export module
 export function getPages() { return pages; }
+
+export function togglePalmReject() {
+  E.palmReject = !E.palmReject;
+  const btn = document.getElementById('palm-reject-btn');
+  if (btn) {
+    btn.classList.toggle('on', E.palmReject);
+    btn.innerHTML = E.palmReject ? '🖐️ Palm Reject: On' : '🖐️ Palm Reject: Off';
+  }
+  toast(E.palmReject ? 'Palm rejection enabled (Stylus only)' : 'Palm rejection disabled');
+}

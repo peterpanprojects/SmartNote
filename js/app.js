@@ -9,7 +9,7 @@ import {
   setPageMode, setTool, pickC, setCC, setSz, setOpac,
   setZoom, adjZ, toggleInputMode, toggleRibbon, toggleThumbs,
   fontProp, fontStyle, setAlign, toggleMenu, clip, mdo,
-  undoA, redoA, clearPage
+  undoA, redoA, clearPage, togglePalmReject
 } from './editor.js';
 // ── Auth state listener — single source of truth for routing ──
 db.auth.onAuthStateChange((event, session) => {
@@ -64,7 +64,7 @@ Object.assign(window, {
   setPageMode, setTool, pickC, setCC, setSz, setOpac,
   setZoom, adjZ, toggleInputMode, toggleRibbon, toggleThumbs,
   fontProp, fontStyle, setAlign, toggleMenu, clip, mdo,
-  undoA, redoA, clearPage,
+  undoA, redoA, clearPage, togglePalmReject,
   addPg, delPg,
   navPg: (d) => navPg(d),
 });
