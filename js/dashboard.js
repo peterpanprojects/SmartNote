@@ -24,7 +24,7 @@ export async function loadDash(user) {
   document.getElementById('screen-dashboard').classList.add('active');
 
   // Hide any remaining auth screens
-  ['signup','signin','forgot','newpass','otp'].forEach(s => {
+  ['signup','signin','forgot','newpass','otp','landing'].forEach(s => {
     document.getElementById('screen-' + s)?.classList.add('hidden');
   });
 

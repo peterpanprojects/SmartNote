@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SmartNote — Digital Notebook</title>
-<meta name="description" content="Marginalia is a beautiful digital notebook for students — draw, write, and annotate your course notes, all saved securely to the cloud.">
+<meta name="description" content="SmartNote is a beautiful digital notebook for students — draw, write, and annotate your course notes, all saved securely to the cloud.">
 <link rel="stylesheet" href="css/style.css">
 <!-- jsPDF for PDF export -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -18,10 +18,77 @@
   <div class="spinner"></div>
 </div>
 
-<!-- ================= SIGN UP ================= -->
+<!-- ================= LANDING PAGE ================= -->
+<div id="screen-landing" class="hidden">
+  <nav class="landing-nav">
+    <a href="#" class="landing-brand"><span class="dot"></span>SmartNote</a>
+    <div class="landing-nav-actions">
+      <button class="btn-text-link" onclick="showScreen('signin')">Sign In</button>
+      <button class="btn-pill" onclick="showScreen('signup')">Get Started</button>
+    </div>
+  </nav>
+
+  <main class="landing-hero">
+    <div class="hero-info">
+      <span class="hero-tag">✦ analog soul, digital mind</span>
+      <h1 class="hero-title">Think. Sketch.<br>Remember.</h1>
+      <p class="hero-desc">Your analog exercise book, amplified by the cloud. SmartNote is a gorgeous digital canvas designed for students, offering smooth sketching tools, graph templates, and instant cloud sync.</p>
+      <div class="hero-ctas">
+        <button class="btn-hero-primary" onclick="showScreen('signup')">Start Writing Free</button>
+        <button class="btn-hero-secondary" onclick="showScreen('signin')">Sign In to Account</button>
+      </div>
+    </div>
+    
+    <div class="hero-visual">
+      <div class="visual-notebook">
+        <div class="visual-spiral"></div>
+        <div class="visual-lines"></div>
+        <div class="visual-margin"></div>
+        <div class="visual-doodles">
+          <div class="doodle-1">Linear Algebra</div>
+          <div class="doodle-2">cos²(x) + sin²(x) = 1</div>
+          <div class="doodle-sketch"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section class="landing-features-sec">
+    <div class="features-container">
+      <div class="features-hd">
+        <h3>Designed for modern learning</h3>
+        <p>An elegant notebook structure that keeps your thoughts organised without complexity.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">✏️</div>
+          <h4>Fountain & Brush Tools</h4>
+          <p>Multiple handwriting engines, highlighters, shape recognizers, and custom text inputs.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <h4>Lined & Graph Modes</h4>
+          <p>Instantly switch page backgrounds between traditional lined, graph sq, or drawing dot grids.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">☁️</div>
+          <h4>Instant Cloud Sync</h4>
+          <p>No save buttons required. The app auto-saves your sketches directly to Supabase storage.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📄</div>
+          <h4>Multi-Format Export</h4>
+          <p>Export whole courses as PDF documents, single pages as JPGs, or JSON backups instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+
 <div class="auth-wrap hidden" id="screen-signup">
   <div class="auth-card">
-    <div class="brand"><span class="dot"></span>Marginalia</div>
+    <div class="brand"><span class="dot"></span>SmartNote</div>
     <div class="tagline">a notebook that fits in your pocket</div>
     <div id="signup-error"></div>
     <div class="row2">
@@ -46,7 +113,7 @@
 <!-- ================= SIGN IN ================= -->
 <div class="auth-wrap hidden" id="screen-signin">
   <div class="auth-card">
-    <div class="brand"><span class="dot"></span>Marginalia</div>
+    <div class="brand"><span class="dot"></span>SmartNote</div>
     <div class="tagline">pick up right where you left off</div>
     <div id="signin-error"></div>
     <div class="field"><label>Email</label><input id="si-email" type="email" placeholder="you@example.com"></div>
@@ -99,7 +166,7 @@
 <!-- ================= DASHBOARD ================= -->
 <div id="screen-dashboard">
   <header id="dash-hd">
-    <div class="dbrand"><span class="dot"></span>Marginalia</div>
+    <div class="dbrand"><span class="dot"></span>SmartNote</div>
     <div class="duser">
       <div class="avatar" id="av">?</div>
       <span class="uname" id="uname">Student</span>
@@ -126,7 +193,7 @@
 <!-- ================= EDITOR ================= -->
 <div id="screen-editor">
   <div id="menubar">
-    <div class="mbrandbar"><span class="dot"></span>Marginalia</div>
+    <div class="mbrandbar"><span class="dot"></span>SmartNote</div>
 
     <div class="mitem" id="mn-file">
       <button class="mtrig" onclick="toggleMenu('mn-file')">File</button>

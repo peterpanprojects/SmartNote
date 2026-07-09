@@ -1,5 +1,5 @@
 -- ============================================================
---  Marginalia — Supabase Setup SQL
+--  SmartNote — Supabase Setup SQL
 --  Run this entire file in your Supabase project's SQL Editor:
 --  Dashboard → SQL Editor → New Query → Paste → Run
 -- ============================================================

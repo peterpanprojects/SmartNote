@@ -21,7 +21,7 @@ db.auth.onAuthStateChange((event, session) => {
     if (session) {
       onSignedIn(session.user);
     } else {
-      showScreen('signin');
+      showScreen('landing');
     }
     return;
   }
@@ -34,7 +34,7 @@ db.auth.onAuthStateChange((event, session) => {
   }
 
   if (event === 'SIGNED_OUT') {
-    showScreen('signin');
+    showScreen('landing');
     return;
   }
 });

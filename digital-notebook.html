@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Marginalia — Digital Notebook</title>
+<title>SmartNote — Digital Notebook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Kalam:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -267,7 +267,7 @@ input,select,textarea{font-family:'Inter',sans-serif;}
 <!-- ================= SIGN UP ================= -->
 <div class="auth-wrap" id="screen-signup">
   <div class="auth-card">
-    <div class="brand"><span class="dot"></span>Marginalia</div>
+    <div class="brand"><span class="dot"></span>SmartNote</div>
     <div class="tagline">a notebook that fits in your pocket</div>
     <div id="signup-error"></div>
     <div class="row2">
@@ -293,7 +293,7 @@ input,select,textarea{font-family:'Inter',sans-serif;}
 <!-- ================= SIGN IN ================= -->
 <div class="auth-wrap hidden" id="screen-signin">
   <div class="auth-card">
-    <div class="brand"><span class="dot"></span>Marginalia</div>
+    <div class="brand"><span class="dot"></span>SmartNote</div>
     <div class="tagline">pick up right where you left off</div>
     <div id="signin-error"></div>
     <div class="field"><label>Email</label><input id="si-email" type="email" placeholder="you@example.com"></div>
@@ -353,7 +353,7 @@ input,select,textarea{font-family:'Inter',sans-serif;}
 <!-- ================= DASHBOARD ================= -->
 <div id="screen-dashboard">
   <header id="dash-hd">
-    <div class="dbrand"><span class="dot"></span>Marginalia</div>
+    <div class="dbrand"><span class="dot"></span>SmartNote</div>
     <div class="duser">
       <div class="avatar" id="av">?</div>
       <span class="uname" id="uname">Student</span>
@@ -380,7 +380,7 @@ input,select,textarea{font-family:'Inter',sans-serif;}
 <!-- ================= EDITOR ================= -->
 <div id="screen-editor">
   <div id="menubar">
-    <div class="mbrandbar"><span class="dot"></span>Marginalia</div>
+    <div class="mbrandbar"><span class="dot"></span>SmartNote</div>
 
     <div class="mitem" id="mn-file">
       <button class="mtrig" onclick="toggleMenu('mn-file')">File</button>
@@ -745,7 +745,7 @@ function signOut(){
 }
 
 // seed a demo account so signin can be tried immediately
-sha256('demo1234').then(h=>{ DB.users['demo@marginalia.app']={first:'Demo',last:'User',phone:'000',passHash:h,verified:true}; });
+sha256('demo1234').then(h=>{ DB.users['demo@smartnote.app']={first:'Demo',last:'User',phone:'000',passHash:h,verified:true}; });
 
 /* =====================================================================
    TOAST

@@ -1,4 +1,4 @@
-# Simple PowerShell HTTP server for Marginalia
+# Simple PowerShell HTTP server for SmartNote
 # Run: powershell -ExecutionPolicy Bypass -File serve.ps1
 # Then open: http://localhost:3000
 
@@ -45,7 +45,7 @@ $listener.Prefixes.Add("http://localhost:$port/")
 $listener.Start()
 
 Write-Host ""
-Write-Host "  Marginalia is running!" -ForegroundColor Green
+Write-Host "  SmartNote is running!" -ForegroundColor Green
 Write-Host "  Open: http://localhost:$port" -ForegroundColor Cyan
 Write-Host "  Press Ctrl+C to stop." -ForegroundColor Gray
 Write-Host ""

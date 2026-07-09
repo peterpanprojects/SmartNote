@@ -14,10 +14,9 @@ export function setLoading(on) {
   document.getElementById('auth-loading').classList.toggle('hidden', !on);
 }
 
-// ── Route user to dashboard after successful auth ────────────
 export function onSignedIn(user) {
   setLoading(false);
-  ['signup','signin','forgot','newpass','otp'].forEach(s => {
+  ['signup','signin','forgot','newpass','otp','landing'].forEach(s => {
     const el = document.getElementById('screen-'+s);
     if (el) el.classList.add('hidden');
   });

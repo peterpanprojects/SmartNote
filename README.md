@@ -1,4 +1,4 @@
-# Marginalia — Digital Notebook
+# SmartNote — Digital Notebook
 
 A beautiful canvas-based digital notebook with **Supabase** backend authentication, cloud storage, and real-time persistence.
 
