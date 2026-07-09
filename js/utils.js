@@ -31,7 +31,7 @@ export function greetText() {
 }
 
 export function showScreen(name) {
-  ['signup','signin','forgot','newpass','otp'].forEach(s => {
+  ['signup','signin','forgot','newpass','otp','landing'].forEach(s => {
     document.getElementById('screen-' + s)?.classList.toggle('hidden', s !== name);
   });
 }
